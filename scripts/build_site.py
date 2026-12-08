@@ -493,6 +493,26 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     .exp-list li { margin-bottom: 5px; }
 
+    .exp-details {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      background: var(--bg);
+    }
+
+    .exp-details summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-text);
+      user-select: none;
+    }
+
+    .exp-details[open] summary {
+      margin-bottom: 10px;
+    }
+
     .card-actions {
       display: flex;
       flex-wrap: wrap;
@@ -865,6 +885,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       selectedDate: "ALL",
       selectedTag: "ALL",
       query: "",
+      compact: false,
       stars: loadStars(),
     };
 
@@ -992,6 +1013,21 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         ? `<a class="pill-link" href="${escapeHtml(p.github_url)}" target="_blank" rel="noopener">💻 GitHub${p.github_stars ? ` (${p.github_stars}★)` : ""}</a>`
         : `<span class="pill-link" style="opacity:0.6;cursor:default;">无官方仓库（可从零极简复现）</span>`;
 
+      const reproBody = `
+          <div class="compute-box">
+            <strong>🖥️ 运行环境 / 复现成本：</strong>${escapeHtml(p.compute_summary)}
+          </div>
+
+          <div>
+            <span class="block-label">🧪 1 小时最小实验</span>
+            <ol class="exp-list">${stepsHtml}</ol>
+          </div>
+      `;
+
+      const reproSection = state.compact
+        ? `<details class="exp-details"><summary>🧪 展开运行环境与 1 小时最小实验</summary>${reproBody}</details>`
+        : reproBody;
+
       return `
         <article class="card">
           <div class="card-top">
@@ -1013,14 +1049,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <div>${escapeHtml(p.insight)}</div>
           </div>
 
-          <div class="compute-box">
-            <strong>🖥️ 运行环境 / 复现成本：</strong>${escapeHtml(p.compute_summary)}
-          </div>
-
-          <div>
-            <span class="block-label">🧪 1 小时最小实验</span>
-            <ol class="exp-list">${stepsHtml}</ol>
-          </div>
+          ${reproSection}
 
           <div class="card-actions">
             <a class="pill-link primary" href="${escapeHtml(p.arxiv_url)}" target="_blank" rel="noopener">📄 arXiv:${escapeHtml(p.id)}</a>
@@ -1059,9 +1088,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         ? "Paper Lab 实验卡"
         : `Paper Lab — ${state.selectedDate}`;
 
-      const exportBtn = onlyStarred && papers.length
-        ? `<button class="pill-link primary" id="export-stars">📋 复制复现清单 Markdown</button>`
-        : "";
+      const headerActions = `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="pill-link" id="toggle-compact">${state.compact ? "📖 切换为完整展开" : "⚡ 扫读模式（折叠实验步骤）"}</button>
+          ${onlyStarred && papers.length ? `<button class="pill-link primary" id="export-stars">📋 复制复现清单 Markdown</button>` : ""}
+        </div>
+      `;
 
       const body = papers.length
         ? `<div class="cards">${papers.map(renderPaperCard).join("")}</div>`
@@ -1073,7 +1105,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
             <h1 class="section-title">${escapeHtml(headerTitle)}</h1>
             <p class="section-sub">共 ${papers.length} 张实验卡 · 优先展示 RSI / 自我进化 / Agent 范式突破</p>
           </div>
-          ${exportBtn}
+          ${headerActions}
         </div>
         ${body}
       `;
@@ -1277,6 +1309,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           );
         };
       });
+
+      const compactBtn = document.getElementById("toggle-compact");
+      if (compactBtn) {
+        compactBtn.onclick = () => {
+          state.compact = !state.compact;
+          render();
+        };
+      }
 
       const exportBtn = document.getElementById("export-stars");
       if (exportBtn) {
