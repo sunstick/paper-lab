@@ -67,10 +67,15 @@ curl -sL "https://www.alphaxiv.org/abs/<arxiv_id>.md" | head -n 250
 Default to **~15–20 Experiment Cards** per weekly batch for the HTML reader (unless the user explicitly asks for a smaller count like "3 picks", or fewer than 15 genuinely clear the bar — never pad with weak papers). Aim for broad coverage while respecting the RSI / Agent Paradigm boost and Vision/Multimodal downweight.
 
 When outputting a large batch (≥6 cards) to the HTML site:
-- Write **all** full cards into `~/workspace/paper-lab/data/papers/<YYYY-MM-DD>.json` and run `python3 ~/workspace/paper-lab/scripts/build_site.py`.
+- Write **all** full cards into `~/workspace/paper-lab/data/papers/<YYYY-MM-DD>.json` in **bilingual format (`zh` + `en`)** so the reader site's `中 / EN` toggle works seamlessly:
+  - Translatable strings (`title` at issue level, `headline`, `affiliation` when localized, `tier`, `compute_summary`, `context`, `insight`): `{"zh": "...", "en": "..."}`
+  - Translatable lists (`signals`, `experiment_steps`): `{"zh": [...], "en": [...]}`
+  - Tags (`tags`): `[{"zh": "...", "en": "..."}, ...]`
+  - Shared fields: `id`, exact English paper `title`, `published`, `arxiv_url`, `github_url`, `github_stars`, `starred_default`
+- Run `python3 ~/workspace/paper-lab/scripts/build_site.py`.
 - In chat, keep the reply scannable: highlight the **Top 3 must-reads** briefly and show a compact numbered index of the rest + the clickable link to `docs/index.html` (avoid dumping 20 long cards directly into chat unless the user asks).
 
-Match the user's language (Chinese if requested in Chinese, English otherwise; keep paper titles, repo names, and technical terms in English).
+In chat, match the user's language (Chinese if requested in Chinese, English otherwise; keep paper titles, repo names, and technical terms in English). Always write both `zh` and `en` in the archived JSON.
 
 ### Output Template (Per Paper)
 
@@ -94,7 +99,7 @@ Write like a sharp friend explaining a breakthrough from scratch — **never dro
 
 After presenting the cards:
 1. **Archive to the static reader site** (when running on the owner's machine where `~/workspace/paper-lab/scripts/build_site.py` exists):
-   - Append/merge the newly presented paper cards into `~/workspace/paper-lab/data/papers/<YYYY-MM-DD>.json` (matching the existing JSON schema in `~/workspace/paper-lab/data/papers/`, deduplicating by `id`).
+   - Append/merge the newly presented paper cards into `~/workspace/paper-lab/data/papers/<YYYY-MM-DD>.json` using the bilingual (`zh` + `en`) JSON schema in `~/workspace/paper-lab/data/papers/` (deduplicating by `id`).
    - Run `python3 ~/workspace/paper-lab/scripts/build_site.py` to refresh `~/workspace/paper-lab/docs/index.html`.
 2. Ask which card (if any) the user wants to **immediately reproduce** (default workspace: `~/workspace/paper-lab/experiments/` for local runs or `~/workspace/paper-lab/notebooks/` for Colab `.ipynb` notebooks — keep experiments out of `~/.meta`).
 3. Record the presented arXiv IDs so future runs surface fresh papers (unless the user ran with `--no-seen-filter`):

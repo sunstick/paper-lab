@@ -6,9 +6,9 @@ This repository is a hands-on AI paper exploration and reproduction lab, kept se
 
 ## Structure & Conventions
 
-- `data/papers/YYYY-MM-DD.json`: archived `paper-lab-scout` experiment cards (schema: `{date, title, papers: [{id, headline, title, affiliation, published, arxiv_url, github_url, github_stars, signals, tags, tier, compute_summary, context, insight, experiment_steps}]}`).
-- `data/builders/YYYY-MM-DD.json`: archived `follow-builders` digests (schema: `{date, title, language, generated_at, tweets: [{author, role, summary, urls, tags}], blogs: [{blog, title, summary, url}], podcasts: [{show, title, url, takeaway, paragraphs}]}`).
-- `scripts/build_site.py`: run `python3 scripts/build_site.py` after adding or updating any JSON file in `data/` to regenerate `docs/index.html`.
+- `data/papers/YYYY-MM-DD.json`: archived bilingual (`zh` + `en`) `paper-lab-scout` experiment cards. Translatable text fields use `{"zh": "...", "en": "..."}`, translatable arrays (`signals`, `experiment_steps`) use `{"zh": [...], "en": [...]}`, and `tags` use `[{"zh": "...", "en": "..."}]` (keep `id`, exact English paper `title`, `published`, URLs, and `github_stars` shared). Plain strings remain backwards-compatible.
+- `data/builders/YYYY-MM-DD.json`: archived bilingual (`zh` + `en`) `follow-builders` digests (`language: "bilingual"`, using `{"zh": "...", "en": "..."}` for issue `title`, tweet `role`/`summary`, blog `title`/`summary`, podcast `title`/`takeaway`, `{"zh": [...], "en": [...]}` for podcast `paragraphs`, and `[{"zh": "...", "en": "..."}]` for `tags`).
+- `scripts/build_site.py`: run `python3 scripts/build_site.py` after adding or updating any JSON file in `data/` to regenerate `docs/index.html` (supports top-bar `中 / EN` toggle, Chinese default, `localStorage` persistence, and `?lang=en` / `?lang=zh` URL links).
 - `experiments/NN-<slug>/`: each local experiment gets its own directory with:
   - `README.md`: plain-language context ("what problem is this solving?"), hypothesis, baseline vs. treatment design, exact run commands, and observed results.
   - self-contained code (`main.py` / `pyproject.toml` or `requirements.txt`).
