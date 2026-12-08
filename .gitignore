@@ -12,7 +12,7 @@ venv/
 # Model weights, caches, and large data
 models/
 checkpoints/
-data/
+datasets/
 runs/
 *.safetensors
 *.bin

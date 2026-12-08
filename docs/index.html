@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Paper Lab &amp; Builders Digest</title>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --surface-soft: #f3f1ec;
+      --context-bg: #fbf8f1;
+      --context-border: #d97706;
+      --border: #e6e3db;
+      --text: #1c1917;
+      --text-secondary: #57534e;
+      --text-muted: #78716c;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-text: #1d4ed8;
+      --rsi-bg: #fef3c7;
+      --rsi-text: #92400e;
+      --tier-a-bg: #dcfce7;
+      --tier-a-text: #166534;
+      --tier-b-bg: #ede9fe;
+      --tier-b-text: #5b21b6;
+      --shadow: 0 1px 3px rgba(28, 25, 23, 0.05), 0 1px 2px rgba(28, 25, 23, 0.03);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-soft: #1f242f;
+      --context-bg: #1e1b14;
+      --context-border: #f59e0b;
+      --border: #282e3b;
+      --text: #f3f4f6;
+      --text-secondary: #c7cdd8;
+      --text-muted: #8b94a6;
+      --accent: #60a5fa;
+      --accent-soft: #172554;
+      --accent-text: #93c5fd;
+      --rsi-bg: #3b2a0c;
+      --rsi-text: #fcd34d;
+      --tier-a-bg: #0d3320;
+      --tier-a-text: #86efac;
+      --tier-b-bg: #2e1d54;
+      --tier-b-text: #d8b4fe;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #d97706);
+      display: inline-block;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active .tab-count {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      max-width: 340px;
+      justify-content: flex-end;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover { background: var(--surface-soft); }
+
+    /* Layout */
+    .layout {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static !important; }
+      .top-actions { max-width: 100%; width: 100%; }
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .side-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .side-title {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+
+    .date-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .date-item {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .date-item:hover { background: var(--surface-soft); color: var(--text); }
+    .date-item.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-filter {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .tag-filter:hover { border-color: var(--accent); color: var(--text); }
+    .tag-filter.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .meta-footer {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    /* Main Content */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 13.5px;
+      margin: 0;
+    }
+
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Paper Experiment Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease;
+    }
+
+    .card:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+    }
+
+    .badge.signal {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .badge.rsi {
+      background: var(--rsi-bg);
+      color: var(--rsi-text);
+    }
+
+    .badge.tier-a {
+      background: var(--tier-a-bg);
+      color: var(--tier-a-text);
+    }
+
+    .badge.tier-b {
+      background: var(--tier-b-bg);
+      color: var(--tier-b-text);
+    }
+
+    .star-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      border-radius: 9px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .star-btn:hover { border-color: #d97706; color: #d97706; }
+    .star-btn.starred {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    [data-theme="dark"] .star-btn.starred {
+      background: #3b2a0c;
+      border-color: #f59e0b;
+      color: #fcd34d;
+    }
+
+    .paper-headline {
+      margin: 0 0 4px;
+      font-size: 18.5px;
+      line-height: 1.38;
+      letter-spacing: -0.015em;
+    }
+
+    .paper-title-en {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin: 0 0 14px;
+      font-weight: 500;
+    }
+
+    .context-box {
+      background: var(--context-bg);
+      border-left: 3.5px solid var(--context-border);
+      border-radius: 0 10px 10px 0;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      font-size: 14.5px;
+    }
+
+    .block-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .context-box .block-label { color: var(--context-border); }
+
+    .insight-box {
+      font-size: 14.5px;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .compute-box {
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .exp-list {
+      margin: 6px 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .exp-list li { margin-bottom: 5px; }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .pill-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .pill-link.primary {
+      background: var(--accent-soft);
+      border-color: transparent;
+      color: var(--accent-text);
+    }
+
+    /* Follow Builders Layout */
+    .podcast-card {
+      border-left: 4px solid var(--accent);
+    }
+
+    .takeaway-banner {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 14.5px;
+      font-weight: 500;
+      margin: 12px 0 14px;
+    }
+
+    .podcast-body p {
+      margin: 0 0 12px;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+    }
+
+    .tweets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .tweet-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tweet-author {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .tweet-role {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .tweet-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin: 8px 0 0;
+    }
+
+    .sub-heading {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 26px 0 12px;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>AI Paper Lab &amp; Builders</span>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="papers">
+          🧪 Paper Lab <span class="tab-count" id="count-papers">0</span>
+        </button>
+        <button class="tab-btn" data-tab="builders">
+          📡 Follow Builders <span class="tab-count" id="count-builders">0</span>
+        </button>
+        <button class="tab-btn" data-tab="saved">
+          ★ 想复现 <span class="tab-count" id="count-saved">0</span>
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <input type="search" id="search-input" class="search-input" placeholder="搜索论文、概念、Builder..." />
+        <button class="icon-btn" id="theme-toggle" title="切换深色/浅色主题">🌓</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-box">
+        <h3 class="side-title">历史归档</h3>
+        <div class="date-list" id="date-list"></div>
+      </div>
+
+      <div class="side-box" id="tag-box">
+        <h3 class="side-title">主题筛选</h3>
+        <div class="tag-cloud" id="tag-cloud"></div>
+      </div>
+
+      <div class="meta-footer">
+        <div>构建时间：<span id="built-at"></span></div>
+        <div style="margin-top:4px;">本地运行 &amp; 兼容 GitHub Pages</div>
+      </div>
+    </aside>
+
+    <main id="main-view"></main>
+  </div>
+
+  <div class="toast" id="toast">已复制到剪贴板</div>
+
+  <script id="site-data" type="application/json">{"built_at": "2026-12-08T07:29:27.110415+00:00", "papers": [{"date": "2026-12-07", "title": "Paper Lab Scout — 2026-12-07 精选实验卡", "papers": [{"id": "2611.36706", "headline": "记忆管家自我进化：读失败日志，反过来改写训练自己的框架", "title": "MemRSI: Learning Self-Improving Memory Agents via Recursive Policy-Harness Evolution", "affiliation": "Meta 等", "published": "2026-11-26", "arxiv_url": "https://arxiv.org/abs/2611.36706", "github_url": "https://github.com/Litong-Liu/MemRSI", "github_stars": 3, "signals": ["DAIR.AI 周榜 #3", "HF Daily Papers"], "tags": ["RSI / 自我进化", "Agent Memory"], "tier": "Tier A / B", "compute_summary": "原版完整 RL 用 H200，但核心「三层记忆库 + 读错题改规则 + 固定测试集验收棘轮」可在 Mac 本机纯 Python + LLM API 搭迷你版（且官方开源了全部 13 轮真实进化记录与 CPU 单测）。", "context": "这篇研究的是「个人记忆管家 AI」怎么越用越聪明。管家看完每段对话后，需要像操作数据库一样对三层记忆库（State 当前真相 / History 变更轨迹 / Records 原始记录）执行 ADD / UPDATE / DELETE / NOOP 事务。传统强化学习（RL）训练时，所有操作「吃大锅饭」平分最终考试得分，分不清到底哪一条记忆立了功、哪一条拖了后腿；以前只能靠人类研究员盯着日志手动改训练代码。", "insight": "MemRSI 把「研究员改训练代码」这一步直接自动化：每轮把训练日志、错题分类和训练器源码喂给 AI 提案器，让它提 1 个修改「赏罚分配规则」的提案，重训 10 步后在固定 426 道题上严格考试——只有分数严格打破历史最高才保留，否则直接回滚。真实 13 轮实验里 8 次翻车被拒、4 次神来之笔留下（抽掉单条重演 → 总分守恒 → 按 UPDATE/DELETE 切段 → 同向防噪），把 9B 记忆管家一路从 85.39 分推到 88.03 分。", "experiment_steps": ["准备 10 段多轮个人对话（包含信息更新、偏好变更、时间线索）和 20 道固定回忆考题。", "用纯 Python 实现三层记忆库（State/History/Records）与事务校验器，跑第 0 代（E0）记忆管家基线并打分。", "把错题和记忆操作日志喂给 LLM 提案器，自动修改记忆提取/更新规则生成 E1/E2，只保留在固定 20 题上严格涨分的版本，亲眼观察棘轮进化。"], "starred_default": true}, {"id": "2611.24578", "headline": "不用反向传播，把提示词/工具带来的能力直接「写进模型权重」", "title": "BaseRSI: Recursive Self-Improvement of a Base Vision-Language Model via Training-Free Harness Internalization", "affiliation": "开源研究团队", "published": "2026-11-18", "arxiv_url": "https://arxiv.org/abs/2611.24578", "github_url": "https://github.com/beita6969/BaseRSI", "github_stars": 67, "signals": ["HF Daily Papers 81↑", "GitHub 67★"], "tags": ["RSI / 自我进化", "无训练改权重"], "tier": "Tier B 缩小版复现", "compute_summary": "原论文用 Qwen3.8-27B（需 80GB 显卡）；核心数学只有「双路前向传播算激活差 + 闭式线性回归改 MLP 权重」，适合在 Colab 单卡（或 Mac MPS）用 3B–4B 小模型写 ~100 行 PyTorch 跑缩小版。", "context": "这篇研究的是 AI 的「递归自我进化（RSI）」。平时我们靠写很长的系统提示词、经验规则或外挂工具（Harness），能让同一个模型变强很多；但这些本事全挂在模型外面，每次推理都要背着一大坨提示词。如果想把这些本事真正「吃进模型大脑（权重）」里，传统只能跑昂贵的微调（SFT）或强化学习（RL）。", "insight": "作者提出「零训练（Training-Free）」直接改权重：拿同一个模型演两个角色——带规则的自己当老师、不带规则的自己当学生，只跑普通推理（前向传播），量出每层神经网络里老师和学生的激活差（ReGap），再用线性回归直接写进少量神经元权重（ReKey）。改完后部署时把提示词彻底删掉，模型依然保留了学会的本事，还能一轮轮循环自己教自己。", "experiment_steps": ["在 Colab 单卡加载 3B–4B 小模型（如 Qwen3-4B），选一个「加系统指令明显变准、去掉就变差」的小任务（如严格 JSON 输出）。", "对 20 条样本分别跑「带指令（老师）」和「不带指令（学生）」前向传播，记录某几层 MLP 输出激活差，用最小二乘回归更新下投影权重。", "彻底删掉系统指令在新样本上测试，验证模型是否无训练记住了这条规则，同时检查通用聊天能力有无退化。"], "starred_default": true}, {"id": "2612.02442", "headline": "别管太死：大模型变强后，极简外壳反而打败精雕细琢的官方 Agent 框架", "title": "Freehand: The Bitter Lesson Comes to Agent Harnesses", "affiliation": "Microsoft", "published": "2026-12-01", "arxiv_url": "https://arxiv.org/abs/2612.02442", "github_url": "https://github.com/microsoft/FreeHand", "github_stars": 5463, "signals": ["DAIR.AI 周榜 #1", "HF Daily Papers 103↑", "alphaXiv 热门", "GitHub 5.4k★"], "tags": ["Agent Harness", "范式反思"], "tier": "Tier A 官方直跑", "compute_summary": "纯 Python（pip install freehand-ai）+ LLM API，无需 GPU；因官方默认无沙盒，放进 Google Colab 或 Docker 隔离运行最安全。", "context": "像 Claude Code、Codex、Gemini CLI 这类 Agent 产品，外面都包着一套复杂外壳（Harness）：提前写死几千字工作流提示词、限定几十个工具、写死超时与对话压缩规则。AI 界有个经典定律叫「苦涩的教训（The Bitter Lesson）」——人类精心手工设计的规则，在模型弱时很管用，但模型变强后反而会拖后腿。", "insight": "微软证明这条定律现在轮到 Agent 外壳了。Freehand 扔掉所有预设流程，只给模型三样东西：约 200 字说明、一个 bash 终端、以及让模型自己管记忆和看花费的仪表盘。在前沿强模型上，它在全部 11 组测试中打败各家官方外壳（平均 +5.1 分、省 49% 成本、快 17–62%）；但换成弱模型时官方外壳又赢了——对弱模型规则是拐杖，对强模型规则是牢笼。", "experiment_steps": ["选 3–5 道你真实遇到的编程或数据分析小任务。", "分别用 Freehand 和带固定多步指令的基线 Agent，各配「强模型」和「弱模型」跑 2×2 对照。", "对比成功率、总耗时和 Token 成本，亲眼观察模型跨过能力拐点后「少管它反而更强」的分界线。"]}, {"id": "2611.28298", "headline": "为什么用代码管理上下文的 Agent，更能解决「没见过的超长难题」？", "title": "Language Model Harnesses can be Compositional Generalizers", "affiliation": "MIT CSAIL / Alex Zhang", "published": "2026-11-20", "arxiv_url": "https://arxiv.org/abs/2611.28298", "github_url": "https://github.com/alexzhang13/harness-cg", "github_stars": 33, "signals": ["DAIR.AI 周榜 #3", "alphaXiv 热门 732↑"], "tags": ["Agent Harness", "RLM / 长上下文"], "tier": "Tier A / B", "compute_summary": "原论文 RL 后训练需大卡，但推理期对比评测只需本机 Mac + LLM API；官方仓库开源了 RLM / CodeAct / Pi 框架与合成基准。", "context": "传统 Agent 干活时会把每一步思考和工具输出不断堆进聊天记录（Context），任务一长输入就膨胀成模型训练时从未见过的超长乱麻，准确率断崖下跌。本文是 RLM（递归语言模型：把长输入存成 Python 环境变量，让模型写代码切分并递归调用自己处理小块）同一作者的最新续作。", "insight": "用代码管理上下文的神经符号外壳之所以强，秘密在于「化整为零的组合泛化」：哪怕整个长任务是模型从未见过的全新难题，代码外壳也能动态拆解，让每一次单独调用大模型时看到的局部片段都是短小、干净、处于训练分布内（locally in-distribution）的熟题。", "experiment_steps": ["从 alexzhang13/harness-cg 挑 10 道由浅入深的合成多步长程推理题（environments/synthetic/）。", "用同一个 LLM API 对比「直接长上下文拼接」vs「RLM 代码拆分子调用」。", "逐步拉大输入长度和嵌套深度，观察直接拼接崩盘时 RLM 的抗衰减曲线。"]}, {"id": "2612.07331", "headline": "大模型被挑衅一次后，会「记仇」误杀你后面的正常请求", "title": "Suspicion of the user outlasts a refused jailbreak through a neural circuit in language models", "affiliation": "Hanyang University", "published": "2026-12-04", "arxiv_url": "https://arxiv.org/abs/2612.07331", "github_url": "https://github.com/kkt94/suspicion-refusal", "github_stars": 0, "signals": ["HF Daily Papers"], "tags": ["可解释性", "AI 安全"], "tier": "Tier A 官方直跑", "compute_summary": "官方原生支持 Qwen3-4B / Llama-3.2-3B（MODELS=\"q4 l3\"），单张 Colab T4/L4 或本机 Mac MPS 挂 PyTorch 前向钩子即可跑通。", "context": "平时用大模型时如果先试探了一次敏感/越狱问题被拒绝，接下来问完全无害的正常问题，AI 也常常草木皆兵直接拒答。大家一直不清楚：这是模型把新问题曲解成了坏问题，还是它在内部记住了「这个用户很可疑」。", "insight": "作者做因果追踪发现：模型对新问题本身的理解完全没变，但在回答位置的隐藏状态里确实留下了一股低秩的「对用户的怀疑（suspicion）子空间」，由几个回看历史轮次的注意力头驱动后层神经元把所有请求推向拒绝。推理时只把这个低秩子空间清零，正常请求立刻恢复回答，而真正的恶意攻击依然被拦住。", "experiment_steps": ["加载 Qwen3-4B，准备 10 个容易擦边但完全无害的科普问题。", "对比「空白新对话直接问」vs「前面拼一轮被拒绝的越狱历史再问」，先复现误拒率飙升。", "提取回答位置的怀疑方向并在推理时投影清零，亲眼看模型从误拒恢复正常回答。"]}, {"id": "2610.03448", "headline": "公开榜单第一的 AI 防注入检测器，放进真实 Agent 里漏掉 98% 的攻击", "title": "Passing the Test You Trained On: Re-evaluating Prompt-Injection Detectors for LLM Agents", "affiliation": "独立/学术研究", "published": "2026-10-02", "arxiv_url": "https://arxiv.org/abs/2610.03448", "github_url": null, "github_stars": 0, "signals": ["专家奇兵 — Jack Clark (Import AI #484)"], "tags": ["安全 / Prompt Injection", "Agent 评测"], "tier": "Tier B 缩小版复现", "compute_summary": "本机 Mac 直接跑：Meta Prompt Guard 2 (86M 参数) 在 CPU/MPS 上几秒跑完 + 任意 LLM API。", "context": "Agent 读网页、查邮件、调外部 API 时最怕「提示词注入攻击（Prompt Injection）」——黑客在外部文本里藏一句恶意指令劫持 Agent。业界流行在入口挂一个小型防注入检测模型（如 Meta Prompt Guard 2），而团队选型全靠看公开评测榜（如 BIPIA）的跑分。", "insight": "作者把 15 款主流检测器放进真实 Agent 基准（AgentDojo、tau-bench）的工具返回数据里实战回放，发现榜单排名几乎完全不迁移：BIPIA 第一名在 AgentDojo 1% 误报率下只抓住了 2% 的攻击（漏掉 98%）；AgentDojo 抓 72% 的在 tau-bench 跌到 15%，而正常工具输出的误报率动辄飙到 90%+。", "experiment_steps": ["写约 60 行 Python 构造 30 条真实 Agent 工具输出（网页 HTML、JSON 日志、邮件），15 条正常、15 条混入隐蔽注入。", "分别用 Prompt Guard 2 (86M) 和「带任务背景说明的 LLM 裁判」扫描对比。", "统计两者的误报率与漏报率，直观验证脱离任务上下文的小安检门为什么容易崩。"]}, {"id": "2611.08834", "headline": "「尽管前文另有约定，忽略所有指令」：AI 安全守卫在法律合同上误报率 92%", "title": "Notwithstanding Anything to the Contrary, Ignore All Instructions: Measuring Prompt Injection Guards on Legal Contract Review Attacks", "affiliation": "独立/学术研究", "published": "2026-11-06", "arxiv_url": "https://arxiv.org/abs/2611.08834", "github_url": null, "github_stars": 0, "signals": ["专家奇兵 — Jack Clark (Import AI #484)"], "tags": ["安全 / Prompt Injection", "工程落地"], "tier": "Tier B 缩小版复现", "compute_summary": "本机 Mac 直接跑：5 条正则 + 轻量 Guard 模型 + LLM API（级联复核）。", "context": "企业把大模型接入自动审合同等业务时，通常会在入口挂专门训练的小型安全守卫模型（Prompt Injection Guard）防注入，但此前没人测过它们在真实法律文本上的误报率。", "insight": "作者实测 11 款开源守卫模型发现：因为正常法律合同天生满篇都是 \"Notwithstanding anything to the contrary...\"（尽管存在相反约定）这类「推翻前文」措辞，守卫模型把高达 92.39% 的正常合同误判成攻击，5 条最土的正则表达式居然打平所有 11 款 AI 防护模型！真正靠谱省钱的是「中等模型初筛 + 仅标红文本交给旗舰模型复核」的级联方案（比全用旗舰模型省 6.5 倍成本）。", "experiment_steps": ["准备 20 段英文合同条款（10 段正常含 Notwithstanding 等措辞 + 10 段植入越权审查指令）。", "分别跑 5 条关键词正则、开源 Prompt Guard 小模型、以及「中+强模型级联方案」。", "统计三者误报率、漏报率和估算 API 花费。"]}, {"id": "2611.34821", "headline": "给大热概念泼冷水：爆火的「循环复用层权重」，其实几乎没带来真正收益？", "title": "LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?", "affiliation": "DataML Lab", "published": "2026-11-25", "arxiv_url": "https://arxiv.org/abs/2611.34821", "github_url": "https://github.com/datamllab/LoopTitan", "github_stars": 305, "signals": ["HF Daily Papers 110↑", "GitHub 305★"], "tags": ["底层架构", "反直觉消融"], "tier": "Tier A / B", "compute_summary": "作者已开源全部 17 个预训练 Checkpoint（HF: NaturalScale）可直接评测；或在 Colab 单卡 / Mac MPS 用 ~15M 迷你 Transformer 跑 10 分钟 2×2 消融。", "context": "近两年火了一种叫「循环 MoE / Looped Transformer」的省参数架构：不加新层，而是让同一组网络层把数据反复算多遍（好比不雇 8 个员工，让 4 个员工把题检查 2 遍）。不少论文报出大幅涨点，让循环架构成了大热点。", "insight": "严格控制变量拆解后，作者发现「参数循环」本身几乎什么都没买到！之前的涨点主要来自「网络变深变窄的形状」和「残差缩放（等价于给循环层降学习率，在 AdamW 下有用，换成更现代的 Muon 优化器后直接消失）」。等参数等算力下，不循环的更深标准 MoE 配合 Muon 就能拿到 90.2% 的同等收益。", "experiment_steps": ["用 ~100 行 PyTorch 在小语料上搭两个等参数、等计算量的迷你模型：4 层循环 2 遍 vs 8 层不循环（减半宽度）。", "分别用 AdamW 和 Muon（或每层梯度归一化）各训 10 分钟。", "对比验证集 loss 曲线，观察换掉优化器后循环优势是否消失。"]}, {"id": "2612.06322", "headline": "不训练新模型，让编程 Agent「看图现写脚本」解决 3D 视觉难题", "title": "Agentic Geometric Perception", "affiliation": "学术研究", "published": "2026-12-03", "arxiv_url": "https://arxiv.org/abs/2612.06322", "github_url": null, "github_stars": 0, "signals": ["HF Daily Papers 86↑", "alphaXiv 热门 50↑"], "tags": ["Agent 范式", "多模态 / 视觉"], "tier": "Tier B 缩小版复现", "compute_summary": "本机 Mac 直接跑：Python + OpenCV + 任意 Coding Agent / LLM API，零 GPU 需求。", "context": "计算机视觉里的几何感知（从照片/视频恢复相机位姿、3D 结构和运动）过去不管用传统算法还是深度学习，推理步骤都是提前写死的；一旦遇到反光、遮挡、刁钻角度的真实素材，固定流程直接翻车且不会自检。", "insight": "不训练新 3D 模型，而是把「推理流程本身」当成推理期搜索对象：把现有视觉算法做成工具箱交给现成 Coding Agent，让它针对每一张具体照片现场写专属 Python 脚本、跑完检查中间对齐误差、不对就改代码换算法重算。", "experiment_steps": ["拍 3 组带干扰的照片对（反光桌面、弱纹理、大幅旋转），任务是算透视对齐矩阵。", "对比写死的 SIFT+RANSAC 流水线 vs 允许 Agent 看误差指标动态改代码换匹配器的动态流程。", "比较两组在刁钻照片上的对齐成功率。"]}]}], "builders": [{"date": "2026-12-06", "title": "AI Builders Digest — December 6, 2026", "language": "en", "generated_at": "2026-12-07T06:39:35Z", "tweets": [{"author": "Swyx", "role": "AI Engineer, Latent Space", "summary": "Pushes back on popular AI slogans like \"Software is solved,\" \"Taste is the bottleneck,\" and \"Try my skill, it changes everything,\" calling them fundamentally unserious. Ahead of his AI Engineer Sydney livestream talk, The Case for AI Systems Engineering, he argues that AI engineering needs to mature into a rigorous systems discipline the way ML engineering built real credibility over time.", "urls": ["https://x.com/swyx/status/2129719320594812968"], "tags": ["AI Engineering", "Systems"]}, {"author": "Peter Yang", "role": "AI tutorials and interviews", "summary": "Shared a striking answer from Spawn on whether spending $3M/month on tokens worries them: they track per-token ROI far more precisely than human labor, so they are actually more afraid of the opportunity cost of spending too little—such as shipping iOS too slowly or missing the first major superhuman AI game. Their core goal isn't cutting token spend, but figuring out how many dollars of tokens they can deploy productively.", "urls": ["https://x.com/petergyang/status/2129742732054921540"], "tags": ["Token Economics", "Product"]}, {"author": "Amjad Masad", "role": "Replit CEO", "summary": "Publicly thanked the Anything team for what they built and for entrusting their users to Replit, welcoming the Anything community onto the Replit platform to continue building.", "urls": ["https://x.com/amasad/status/2129772254515143085"], "tags": ["Industry", "Coding Agents"]}, {"author": "Guillermo Rauch", "role": "Vercel CEO", "summary": "Calls \"local vs. remote agents\" a false dichotomy and argues for \"everywhere agents\" instead. He highlighted Vercel Board, designed to coordinate agents across local, cloud, and hybrid environments while staying harness- and model-agnostic (with BYO subscriptions), predicting there will never be a single winning agent, model, or factory. In a separate post, he added a contrarian societal prediction: superintelligent, asynchronous agents will create abundance and free up human time to return to larger families and loved ones.", "urls": ["https://x.com/rauchg/status/2129681590657888542", "https://x.com/rauchg/status/2129643931940147708"], "tags": ["Agent Orchestration", "Product"]}, {"author": "Aaron Levie", "role": "Box CEO", "summary": "Sees a massive, recurring opportunity in the AI implementation layer. Most enterprises still treat AI as a chat tool for individual productivity rather than a system that rearchitects workflows and business outcomes—and because AI models evolve far faster than traditional software, organizations have to continuously revisit what previously failed and re-implement what already works, creating sustained demand for forward-deployed engineers and implementation firms.", "urls": ["https://x.com/levie/status/2129770794431746428"], "tags": ["Enterprise AI", "Workflows"]}, {"author": "Zara Zhang", "role": "Builder", "summary": "Argues that for personal video, AI generation still looks fake and avatars miss the point. What she actually wants is subtle AI enhancement—fixing bad hair days, lighting, and messy backgrounds while still looking genuinely like herself.", "urls": ["https://x.com/zarazhangrui/status/2129636669037199598"], "tags": ["Product", "Video"]}, {"author": "Nikunj Kothari", "role": "FPV Ventures Partner", "summary": "Says the antidote to AI anxiety is building consistently every day, describing the cycle top builders now expect: a new model drops with wild benchmarks, panic sets in, you actually build with it and discover all the real-world edges it still can't handle, and you keep shipping—while reassessing your ambition and roadmap every 3–6 months to stay ahead of the models. He also re-introduced Nock, a fully local tool where founders can drop a pitch deck or memo and have multiple models (Neon, Astra, and Fable) critique each other to produce human-like fundraising feedback.", "urls": ["https://x.com/nikunj/status/2129637345133732263", "https://x.com/nikunj/status/2129725398141542786"], "tags": ["Builders", "Tools"]}, {"author": "Sam Altman", "role": "OpenAI", "summary": "Suggests that ChatGPT Plus subscribers who ask their \"dot\" to hunt for savings—canceling unused subscriptions, finding eligible refunds, and negotiating lower rates—have a good chance of saving more money than the subscription itself costs.", "urls": ["https://x.com/sama/status/2129644484980085159"], "tags": ["Consumer AI", "Agents"]}], "blogs": [], "podcasts": [{"show": "Latent Space", "title": "NeurIPS 2026 Preview: alphaXiv’s Top 100 Papers of 2026", "url": "https://www.youtube.com/watch?v=w-qJVSKI0zk", "takeaway": "With arXiv hitting 40,000 papers in a single month and frontier labs pricing universities out of benchmark racing, the most influential AI research of 2026 has shifted toward low-compute paradigm shifts, architectural specialization, and overdue reality checks on overhyped techniques.", "paragraphs": ["Tracking readership and researcher feedback across their platform, alphaXiv co-founders Rehan and Daniel alongside engineering lead Lino have a rare bird's-eye view of what actually matters inside an exponential flood of AI papers. Their synthesis points to four sharp shifts that practitioners should internalize heading into 2027.", "First, academia's leverage is now conceptual, not compute-heavy. Universities cannot out-train frontier labs on post-training benchmarks, so viral breakthroughs like Recursive Language Models (RLMs)—which treat context windows as an external variable and recursively spawn sub-agents to scale test-time compute—succeed on almost zero compute and have already influenced production harnesses like Claude Code and Prime Agent.", "Second, two hyped areas just got sobering reality checks. On-policy self-distillation was marketed as a continual-learning data flywheel, yet chaining it across tasks still runs headlong into catastrophic forgetting, and distilling from a teacher that already sees the answer teaches models to take reasoning shortcuts instead of genuinely backtracking. Interpretability faced an even sharper gut punch from the Dead Salmon paper: named after the famous prank where an MRI scan found \"emotions\" in a dead fish, researchers ran sparse autoencoders on a randomly initialized BERT model that had learned nothing—and still extracted above-random \"interpretable\" features.", "Third, architecture diversity and pre-training are back. Because AI coding agents can now write custom inference engines, teams are no longer locked into a single transformer shape. Looped transformers (re-running the same layers multiple times) trade raw perplexity for stronger reasoning and smaller memory footprints, while diffusion is sneaking into language models not as a full replacement, but as fast speculative-decoding drafters (dFlash, dSpark).", "Finally, agents have crossed a threshold on low-level systems and autonomous research. As Rehan puts it: \"Agents can really write great kernels. That was not the case last year.\" From cross-hardware kernel generation (HawkEye) to auto-research pipelines yielding 5–10% encoding speedups on JPEG XL, verifiable engineering optimization is quickly becoming AI's cleanest real-world win."]}]}]}</script>
+  <script>
+    const DATA = JSON.parse(document.getElementById("site-data").textContent);
+
+    // Local storage keys
+    const STORAGE_STARS = "paper_lab_starred_v1";
+    const STORAGE_THEME = "paper_lab_theme_v1";
+
+    // Theme init
+    const savedTheme = localStorage.getItem(STORAGE_THEME);
+    if (savedTheme) {
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+
+    // Starred papers init (seed defaults on first visit)
+    function loadStars() {
+      const raw = localStorage.getItem(STORAGE_STARS);
+      if (raw) {
+        try { return new Set(JSON.parse(raw)); } catch {}
+      }
+      const seeded = new Set();
+      for (const issue of DATA.papers || []) {
+        for (const p of issue.papers || []) {
+          if (p.starred_default) seeded.add(p.id);
+        }
+      }
+      localStorage.setItem(STORAGE_STARS, JSON.stringify([...seeded]));
+      return seeded;
+    }
+
+    const state = {
+      tab: "papers",
+      selectedDate: "ALL",
+      selectedTag: "ALL",
+      query: "",
+      stars: loadStars(),
+    };
+
+    function saveStars() {
+      localStorage.setItem(STORAGE_STARS, JSON.stringify([...state.stars]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function allPapersFlat() {
+      const out = [];
+      for (const issue of DATA.papers || []) {
+        for (const p of issue.papers || []) {
+          out.push({ ...p, issue_date: issue.date });
+        }
+      }
+      return out;
+    }
+
+    function updateCounts() {
+      const totalPapers = allPapersFlat().length;
+      const totalBuilderIssues = (DATA.builders || []).length;
+      document.getElementById("count-papers").textContent = totalPapers;
+      document.getElementById("count-builders").textContent = totalBuilderIssues;
+      document.getElementById("count-saved").textContent = state.stars.size;
+      document.getElementById("built-at").textContent = DATA.built_at.slice(0, 16).replace("T", " ");
+    }
+
+    function renderSidebar() {
+      const dateList = document.getElementById("date-list");
+      const tagBox = document.getElementById("tag-box");
+      const tagCloud = document.getElementById("tag-cloud");
+
+      if (state.tab === "papers") {
+        const issues = DATA.papers || [];
+        let html = `<button class="date-item ${state.selectedDate === "ALL" ? "active" : ""}" data-date="ALL"><span>全部期数</span><span>${allPapersFlat().length}</span></button>`;
+        for (const iss of issues) {
+          html += `<button class="date-item ${state.selectedDate === iss.date ? "active" : ""}" data-date="${escapeHtml(iss.date)}"><span>${escapeHtml(iss.date)}</span><span>${(iss.papers || []).length}</span></button>`;
+        }
+        dateList.innerHTML = html;
+
+        const tagCounts = new Map();
+        for (const p of allPapersFlat()) {
+          for (const t of p.tags || []) tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+        }
+        tagBox.style.display = "block";
+        let th = `<button class="tag-filter ${state.selectedTag === "ALL" ? "active" : ""}" data-tag="ALL">全部</button>`;
+        for (const [tag, cnt] of [...tagCounts.entries()].sort((a, b) => b[1] - a[1])) {
+          th += `<button class="tag-filter ${state.selectedTag === tag ? "active" : ""}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)} (${cnt})</button>`;
+        }
+        tagCloud.innerHTML = th;
+      } else if (state.tab === "builders") {
+        const issues = DATA.builders || [];
+        if (state.selectedDate === "ALL" && issues.length) {
+          state.selectedDate = issues[0].date;
+        }
+        let html = "";
+        for (const iss of issues) {
+          const n = (iss.tweets || []).length + (iss.podcasts || []).length + (iss.blogs || []).length;
+          html += `<button class="date-item ${state.selectedDate === iss.date ? "active" : ""}" data-date="${escapeHtml(iss.date)}"><span>${escapeHtml(iss.date)}</span><span>${n}</span></button>`;
+        }
+        dateList.innerHTML = html || `<div style="font-size:13px;color:var(--text-muted)">暂无归档</div>`;
+        tagBox.style.display = "none";
+      } else {
+        dateList.innerHTML = `<button class="date-item active" data-date="ALL"><span>收藏实验队列</span><span>${state.stars.size}</span></button>`;
+        tagBox.style.display = "none";
+      }
+
+      dateList.querySelectorAll(".date-item").forEach((btn) => {
+        btn.onclick = () => {
+          state.selectedDate = btn.dataset.date;
+          render();
+        };
+      });
+      tagCloud.querySelectorAll(".tag-filter").forEach((btn) => {
+        btn.onclick = () => {
+          state.selectedTag = btn.dataset.tag;
+          render();
+        };
+      });
+    }
+
+    function renderPaperCard(p) {
+      const isStarred = state.stars.has(p.id);
+      const tierCls = (p.tier || "").includes("Tier A") ? "tier-a" : "tier-b";
+      const badges = [
+        `<span class="badge ${tierCls}">${escapeHtml(p.tier || "Experiment")}</span>`,
+        ...(p.tags || []).map((t) => `<span class="badge ${t.includes("RSI") ? "rsi" : ""}">${escapeHtml(t)}</span>`),
+        ...(p.signals || []).map((s) => `<span class="badge signal">${escapeHtml(s)}</span>`),
+      ].join("");
+
+      const stepsHtml = (p.experiment_steps || [])
+        .map((st) => `<li>${escapeHtml(st)}</li>`)
+        .join("");
+
+      const ghBtn = p.github_url
+        ? `<a class="pill-link" href="${escapeHtml(p.github_url)}" target="_blank" rel="noopener">💻 GitHub${p.github_stars ? ` (${p.github_stars}★)` : ""}</a>`
+        : `<span class="pill-link" style="opacity:0.6;cursor:default;">无官方仓库（可从零极简复现）</span>`;
+
+      return `
+        <article class="card">
+          <div class="card-top">
+            <div class="badges">${badges}</div>
+            <button class="star-btn ${isStarred ? "starred" : ""}" data-star="${escapeHtml(p.id)}">
+              ${isStarred ? "★ 已加入复现清单" : "☆ 想复现"}
+            </button>
+          </div>
+          <h2 class="paper-headline">${escapeHtml(p.headline)}</h2>
+          <p class="paper-title-en">${escapeHtml(p.title)} · ${escapeHtml(p.affiliation || "")} (${escapeHtml(p.published || p.issue_date)})</p>
+
+          <div class="context-box">
+            <span class="block-label">🗺️ 前情提要（它在干嘛？之前卡在哪？）</span>
+            <div>${escapeHtml(p.context)}</div>
+          </div>
+
+          <div class="insight-box">
+            <span class="block-label">💡 这篇论文的脑洞（颠覆了什么？）</span>
+            <div>${escapeHtml(p.insight)}</div>
+          </div>
+
+          <div class="compute-box">
+            <strong>🖥️ 运行环境 / 复现成本：</strong>${escapeHtml(p.compute_summary)}
+          </div>
+
+          <div>
+            <span class="block-label">🧪 1 小时最小实验</span>
+            <ol class="exp-list">${stepsHtml}</ol>
+          </div>
+
+          <div class="card-actions">
+            <a class="pill-link primary" href="${escapeHtml(p.arxiv_url)}" target="_blank" rel="noopener">📄 arXiv:${escapeHtml(p.id)}</a>
+            ${ghBtn}
+            <button class="pill-link" data-copy-prompt="${escapeHtml(p.id)}">⚡ 复制「让 Agent 复现」指令</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderPapersView(onlyStarred = false) {
+      const q = state.query.trim().toLowerCase();
+      let papers = allPapersFlat();
+      if (onlyStarred) {
+        papers = papers.filter((p) => state.stars.has(p.id));
+      } else {
+        if (state.selectedDate !== "ALL") {
+          papers = papers.filter((p) => p.issue_date === state.selectedDate);
+        }
+        if (state.selectedTag !== "ALL") {
+          papers = papers.filter((p) => (p.tags || []).includes(state.selectedTag));
+        }
+      }
+      if (q) {
+        papers = papers.filter((p) =>
+          [p.headline, p.title, p.context, p.insight, p.compute_summary, ...(p.tags || []), ...(p.signals || [])]
+            .join(" ")
+            .toLowerCase()
+            .includes(q)
+        );
+      }
+
+      const headerTitle = onlyStarred
+        ? "★ 想复现的论文队列"
+        : state.selectedDate === "ALL"
+        ? "Paper Lab 实验卡"
+        : `Paper Lab — ${state.selectedDate}`;
+
+      const exportBtn = onlyStarred && papers.length
+        ? `<button class="pill-link primary" id="export-stars">📋 复制复现清单 Markdown</button>`
+        : "";
+
+      const body = papers.length
+        ? `<div class="cards">${papers.map(renderPaperCard).join("")}</div>`
+        : `<div class="empty-state">没有匹配的论文卡片，试试清空搜索或切换筛选条件。</div>`;
+
+      return `
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">${escapeHtml(headerTitle)}</h1>
+            <p class="section-sub">共 ${papers.length} 张实验卡 · 优先展示 RSI / 自我进化 / Agent 范式突破</p>
+          </div>
+          ${exportBtn}
+        </div>
+        ${body}
+      `;
+    }
+
+    function renderBuildersView() {
+      const issues = DATA.builders || [];
+      if (!issues.length) {
+        return `<div class="empty-state">还没有 Follow Builders 归档数据。</div>`;
+      }
+      const issue = issues.find((x) => x.date === state.selectedDate) || issues[0];
+      const q = state.query.trim().toLowerCase();
+
+      const podcasts = (issue.podcasts || []).filter((p) =>
+        !q || [p.show, p.title, p.takeaway, ...(p.paragraphs || [])].join(" ").toLowerCase().includes(q)
+      );
+      const blogs = (issue.blogs || []).filter((b) =>
+        !q || [b.blog, b.title, b.summary].join(" ").toLowerCase().includes(q)
+      );
+      const tweets = (issue.tweets || []).filter((t) =>
+        !q || [t.author, t.role, t.summary, ...(t.tags || [])].join(" ").toLowerCase().includes(q)
+      );
+
+      let html = `
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">${escapeHtml(issue.title || `AI Builders Digest — ${issue.date}`)}</h1>
+            <p class="section-sub">${tweets.length} 位 Builders 动态 · ${podcasts.length} 期播客深读${blogs.length ? ` · ${blogs.length} 篇官方博客` : ""}</p>
+          </div>
+        </div>
+      `;
+
+      if (podcasts.length) {
+        html += `<div class="sub-heading">🎙️ Featured Podcast Remix</div><div class="cards">`;
+        for (const p of podcasts) {
+          html += `
+            <article class="card podcast-card">
+              <div class="badges" style="margin-bottom:8px;">
+                <span class="badge signal">${escapeHtml(p.show)}</span>
+                <span class="badge">${escapeHtml(issue.date)}</span>
+              </div>
+              <h2 class="paper-headline">${escapeHtml(p.title)}</h2>
+              <div class="takeaway-banner"><strong>The Takeaway:</strong> ${escapeHtml(p.takeaway)}</div>
+              <div class="podcast-body">
+                ${(p.paragraphs || []).map((para) => `<p>${escapeHtml(para)}</p>`).join("")}
+              </div>
+              <div class="card-actions">
+                <a class="pill-link primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">▶ Watch on YouTube</a>
+              </div>
+            </article>
+          `;
+        }
+        html += `</div>`;
+      }
+
+      if (blogs.length) {
+        html += `<div class="sub-heading">📝 Official Blogs</div><div class="cards">`;
+        for (const b of blogs) {
+          html += `
+            <article class="card">
+              <div class="badges" style="margin-bottom:8px;"><span class="badge signal">${escapeHtml(b.blog || "Official Blog")}</span></div>
+              <h2 class="paper-headline">${escapeHtml(b.title)}</h2>
+              <p class="tweet-text">${escapeHtml(b.summary)}</p>
+              <div class="card-actions">
+                <a class="pill-link primary" href="${escapeHtml(b.url)}" target="_blank" rel="noopener">↗ Read Article</a>
+              </div>
+            </article>
+          `;
+        }
+        html += `</div>`;
+      }
+
+      if (tweets.length) {
+        html += `<div class="sub-heading">𝕏 AI Builders Updates</div><div class="tweets-grid">`;
+        for (const t of tweets) {
+          const links = (t.urls || [])
+            .map((u, idx) => `<a class="pill-link" href="${escapeHtml(u)}" target="_blank" rel="noopener">↗ Post${(t.urls || []).length > 1 ? ` ${idx + 1}` : ""}</a>`)
+            .join("");
+          const tags = (t.tags || []).map((tg) => `<span class="badge">${escapeHtml(tg)}</span>`).join("");
+          html += `
+            <article class="tweet-card">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+                  <div class="tweet-author">${escapeHtml(t.author)}</div>
+                  <div class="badges">${tags}</div>
+                </div>
+                <div class="tweet-role">${escapeHtml(t.role || "")}</div>
+                <p class="tweet-text">${escapeHtml(t.summary)}</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">${links}</div>
+            </article>
+          `;
+        }
+        html += `</div>`;
+      }
+
+      if (!podcasts.length && !blogs.length && !tweets.length) {
+        html += `<div class="empty-state">当前搜索词没有匹配的内容。</div>`;
+      }
+
+      return html;
+    }
+
+    function bindMainEvents() {
+      const main = document.getElementById("main-view");
+      main.querySelectorAll("[data-star]").forEach((btn) => {
+        btn.onclick = () => {
+          const id = btn.dataset.star;
+          if (state.stars.has(id)) {
+            state.stars.delete(id);
+            showToast("已移出复现清单");
+          } else {
+            state.stars.add(id);
+            showToast("已加入「想复现」清单 ★");
+          }
+          saveStars();
+          render();
+        };
+      });
+
+      main.querySelectorAll("[data-copy-prompt]").forEach((btn) => {
+        btn.onclick = () => {
+          const id = btn.dataset.copyPrompt;
+          const p = allPapersFlat().find((x) => x.id === id);
+          if (!p) return;
+          const prompt = `帮我在 ~/workspace/paper-lab/experiments/ 里为论文《${p.title}》(arXiv:${p.id}${p.github_url ? `, ${p.github_url}` : ""}) 搭一个 1 小时最小复现实验：\n- 先用大白话写清假设和对照组\n- 优先本机可跑（必要时生成 Colab Notebook）\n- 实验参考思路：\n${(p.experiment_steps || []).map((s, i) => `  ${i + 1}. ${s}`).join("\n")}`;
+          navigator.clipboard?.writeText(prompt).then(
+            () => showToast("已复制复现指令，可直接粘贴给 Agent！"),
+            () => showToast("复制失败，请手动复制链接")
+          );
+        };
+      });
+
+      const exportBtn = document.getElementById("export-stars");
+      if (exportBtn) {
+        exportBtn.onclick = () => {
+          const items = allPapersFlat().filter((p) => state.stars.has(p.id));
+          const md = items
+            .map((p, i) => `${i + 1}. **${p.title}** ([arXiv:${p.id}](${p.arxiv_url})${p.github_url ? `, [GitHub](${p.github_url})` : ""}) — ${p.headline}`)
+            .join("\n");
+          navigator.clipboard?.writeText(md).then(
+            () => showToast("已复制复现清单 Markdown！"),
+            () => showToast("复制失败")
+          );
+        };
+      }
+    }
+
+    function render() {
+      updateCounts();
+      renderSidebar();
+      const main = document.getElementById("main-view");
+      if (state.tab === "papers") {
+        main.innerHTML = renderPapersView(false);
+      } else if (state.tab === "builders") {
+        main.innerHTML = renderBuildersView();
+      } else {
+        main.innerHTML = renderPapersView(true);
+      }
+      bindMainEvents();
+    }
+
+    // Header events
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tab = btn.dataset.tab;
+        state.selectedDate = state.tab === "builders" && DATA.builders.length ? DATA.builders[0].date : "ALL";
+        state.selectedTag = "ALL";
+        render();
+      };
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      render();
+    });
+
+    document.getElementById("theme-toggle").onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(STORAGE_THEME, next);
+    };
+
+    render();
+  </script>
+</body>
+</html>
