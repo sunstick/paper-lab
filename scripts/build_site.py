@@ -531,18 +531,64 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     /* Follow Builders Layout */
+    .builders-hero {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+    }
+    .stat-pill.blue { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
+    .stat-pill.violet { background: var(--tier-b-bg); border-color: transparent; color: var(--tier-b-text); }
+    .stat-pill.emerald { background: var(--tier-a-bg); border-color: transparent; color: var(--tier-a-text); }
+
     .podcast-card {
-      border-left: 4px solid var(--accent);
+      position: relative;
+      overflow: hidden;
+      border-top: 4px solid transparent;
+      background-image: linear-gradient(var(--surface), var(--surface)), linear-gradient(90deg, #6366f1, #ec4899, #f59e0b);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+    }
+
+    .badge.podcast-show {
+      background: #fce7f3;
+      color: #9d174d;
+    }
+    [data-theme="dark"] .badge.podcast-show {
+      background: #4c1130;
+      color: #f9a8d4;
+    }
+
+    .badge.blog-show {
+      background: var(--tier-a-bg);
+      color: var(--tier-a-text);
     }
 
     .takeaway-banner {
-      background: var(--accent-soft);
-      color: var(--accent-text);
-      border-radius: 10px;
-      padding: 12px 15px;
+      background: var(--context-bg);
+      border-left: 3.5px solid var(--context-border);
+      color: var(--text);
+      border-radius: 0 10px 10px 0;
+      padding: 13px 16px;
       font-size: 14.5px;
-      font-weight: 500;
-      margin: 12px 0 14px;
+      margin: 12px 0 16px;
+    }
+
+    .takeaway-banner .block-label {
+      color: var(--context-border);
     }
 
     .podcast-body p {
@@ -551,40 +597,145 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       color: var(--text-secondary);
     }
 
+    .podcast-shifts {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+
+    .shift-item {
+      background: var(--surface-soft);
+      border-left: 3px solid var(--shift-color, var(--accent));
+      border-radius: 0 10px 10px 0;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .shift-lead {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .inline-quote {
+      background: var(--rsi-bg);
+      color: var(--rsi-text);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 500;
+    }
+
+    .pill-link.youtube {
+      background: #fee2e2;
+      border-color: transparent;
+      color: #b91c1c;
+    }
+    .pill-link.youtube:hover {
+      background: #fecaca;
+      color: #991b1b;
+    }
+    [data-theme="dark"] .pill-link.youtube {
+      background: #451218;
+      color: #fca5a5;
+    }
+
+    .blog-card {
+      border-left: 4px solid #10b981;
+    }
+
     .tweets-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 14px;
+      gap: 16px;
       margin-top: 14px;
     }
 
     .tweet-card {
       background: var(--surface);
       border: 1px solid var(--border);
+      border-top: 3px solid var(--card-accent, var(--accent));
       border-radius: var(--radius);
       padding: 16px 18px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .tweet-card:hover {
+      transform: translateY(-1px);
+      border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 55%, var(--border));
+      border-top-color: var(--card-accent, var(--accent));
+    }
+
+    .builder-head {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 10px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13.5px;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+      background: var(--avatar-bg);
+      color: var(--avatar-fg);
     }
 
     .tweet-author {
       font-weight: 700;
       font-size: 15px;
+      line-height: 1.25;
     }
 
     .tweet-role {
       font-size: 12.5px;
       color: var(--text-muted);
+      margin-top: 1px;
     }
 
     .tweet-text {
       font-size: 14px;
       color: var(--text-secondary);
-      margin: 8px 0 0;
+      margin: 0;
+      line-height: 1.62;
     }
+
+    .tweet-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Semantic Tag Tints (light + dark) */
+    .badge.tone-blue { background: #dbeafe; color: #1e40af; }
+    .badge.tone-violet { background: #ede9fe; color: #5b21b6; }
+    .badge.tone-emerald { background: #d1fae5; color: #065f46; }
+    .badge.tone-amber { background: #fef3c7; color: #92400e; }
+    .badge.tone-rose { background: #ffe4e6; color: #9f1239; }
+    .badge.tone-teal { background: #ccfbf1; color: #115e59; }
+
+    [data-theme="dark"] .badge.tone-blue { background: #172554; color: #93c5fd; }
+    [data-theme="dark"] .badge.tone-violet { background: #2e1d54; color: #d8b4fe; }
+    [data-theme="dark"] .badge.tone-emerald { background: #0d3320; color: #6ee7b7; }
+    [data-theme="dark"] .badge.tone-amber { background: #3b2a0c; color: #fcd34d; }
+    [data-theme="dark"] .badge.tone-rose { background: #4c1122; color: #fda4af; }
+    [data-theme="dark"] .badge.tone-teal { background: #0d3331; color: #5eead4; }
 
     .sub-heading {
       font-size: 13px;
@@ -593,6 +744,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       text-transform: uppercase;
       color: var(--text-muted);
       margin: 26px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .empty-state {
@@ -786,7 +940,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           html += `<button class="date-item ${state.selectedDate === iss.date ? "active" : ""}" data-date="${escapeHtml(iss.date)}"><span>${escapeHtml(iss.date)}</span><span>${n}</span></button>`;
         }
         dateList.innerHTML = html || `<div style="font-size:13px;color:var(--text-muted)">暂无归档</div>`;
-        tagBox.style.display = "none";
+
+        const activeIssue = issues.find((x) => x.date === state.selectedDate) || issues[0];
+        const tagCounts = new Map();
+        for (const t of (activeIssue && activeIssue.tweets) || []) {
+          for (const tg of t.tags || []) tagCounts.set(tg, (tagCounts.get(tg) || 0) + 1);
+        }
+        if (tagCounts.size) {
+          tagBox.style.display = "block";
+          let th = `<button class="tag-filter ${state.selectedTag === "ALL" ? "active" : ""}" data-tag="ALL">全部</button>`;
+          for (const [tag, cnt] of [...tagCounts.entries()].sort((a, b) => b[1] - a[1])) {
+            th += `<button class="tag-filter ${state.selectedTag === tag ? "active" : ""}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)} (${cnt})</button>`;
+          }
+          tagCloud.innerHTML = th;
+        } else {
+          tagBox.style.display = "none";
+        }
       } else {
         dateList.innerHTML = `<button class="date-item active" data-date="ALL"><span>收藏实验队列</span><span>${state.stars.size}</span></button>`;
         tagBox.style.display = "none";
@@ -910,6 +1079,56 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       `;
     }
 
+    const BUILDER_PALETTES = [
+      { accent: "#3b82f6", bg: "#dbeafe", fg: "#1d4ed8", darkBg: "#172554", darkFg: "#93c5fd", tone: "tone-blue" },
+      { accent: "#8b5cf6", bg: "#ede9fe", fg: "#6d28d9", darkBg: "#2e1d54", darkFg: "#d8b4fe", tone: "tone-violet" },
+      { accent: "#10b981", bg: "#d1fae5", fg: "#047857", darkBg: "#0d3320", darkFg: "#6ee7b7", tone: "tone-emerald" },
+      { accent: "#f59e0b", bg: "#fef3c7", fg: "#b45309", darkBg: "#3b2a0c", darkFg: "#fcd34d", tone: "tone-amber" },
+      { accent: "#f43f5e", bg: "#ffe4e6", fg: "#be123c", darkBg: "#4c1122", darkFg: "#fda4af", tone: "tone-rose" },
+      { accent: "#14b8a6", bg: "#ccfbf1", fg: "#0f766e", darkBg: "#0d3331", darkFg: "#5eead4", tone: "tone-teal" },
+    ];
+
+    function hashStr(s) {
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return h;
+    }
+
+    function tagToneClass(tag) {
+      const low = String(tag || "").toLowerCase();
+      if (low.includes("agent") || low.includes("system") || low.includes("engineering")) return "tone-blue";
+      if (low.includes("product") || low.includes("tool") || low.includes("coding")) return "tone-violet";
+      if (low.includes("enterprise") || low.includes("workflow") || low.includes("token")) return "tone-emerald";
+      if (low.includes("builder") || low.includes("consumer")) return "tone-amber";
+      if (low.includes("video") || low.includes("industry")) return "tone-rose";
+      return BUILDER_PALETTES[hashStr(low) % BUILDER_PALETTES.length].tone;
+    }
+
+    function initials(name) {
+      const parts = String(name || "?").trim().split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      return String(name || "?").slice(0, 2).toUpperCase();
+    }
+
+    function formatPodcastParagraphs(paragraphs) {
+      const shiftColors = ["#6366f1", "#ec4899", "#f59e0b", "#10b981", "#3b82f6"];
+      const intro = [];
+      const shifts = [];
+      let shiftIdx = 0;
+      for (const raw of paragraphs || []) {
+        const escaped = escapeHtml(raw).replace(/&quot;([^&]{12,180})&quot;/g, '<span class="inline-quote">“$1”</span>');
+        const m = escaped.match(/^((?:First|Second|Third|Fourth|Finally),\s*[^.]{6,95}\.)\s*(.*)$/);
+        if (m) {
+          const color = shiftColors[shiftIdx % shiftColors.length];
+          shiftIdx++;
+          shifts.push(`<div class="shift-item" style="--shift-color:${color}"><span class="shift-lead">${m[1]}</span> ${m[2]}</div>`);
+        } else {
+          intro.push(`<p>${escaped}</p>`);
+        }
+      }
+      return intro.join("") + (shifts.length ? `<div class="podcast-shifts">${shifts.join("")}</div>` : "");
+    }
+
     function renderBuildersView() {
       const issues = DATA.builders || [];
       if (!issues.length) {
@@ -917,23 +1136,30 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
       const issue = issues.find((x) => x.date === state.selectedDate) || issues[0];
       const q = state.query.trim().toLowerCase();
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
 
       const podcasts = (issue.podcasts || []).filter((p) =>
-        !q || [p.show, p.title, p.takeaway, ...(p.paragraphs || [])].join(" ").toLowerCase().includes(q)
+        state.selectedTag === "ALL" && (!q || [p.show, p.title, p.takeaway, ...(p.paragraphs || [])].join(" ").toLowerCase().includes(q))
       );
       const blogs = (issue.blogs || []).filter((b) =>
-        !q || [b.blog, b.title, b.summary].join(" ").toLowerCase().includes(q)
+        state.selectedTag === "ALL" && (!q || [b.blog, b.title, b.summary].join(" ").toLowerCase().includes(q))
       );
       const tweets = (issue.tweets || []).filter((t) =>
-        !q || [t.author, t.role, t.summary, ...(t.tags || [])].join(" ").toLowerCase().includes(q)
+        (state.selectedTag === "ALL" || (t.tags || []).includes(state.selectedTag)) &&
+        (!q || [t.author, t.role, t.summary, ...(t.tags || [])].join(" ").toLowerCase().includes(q))
       );
 
       let html = `
         <div class="section-header">
           <div>
             <h1 class="section-title">${escapeHtml(issue.title || `AI Builders Digest — ${issue.date}`)}</h1>
-            <p class="section-sub">${tweets.length} 位 Builders 动态 · ${podcasts.length} 期播客深读${blogs.length ? ` · ${blogs.length} 篇官方博客` : ""}</p>
           </div>
+        </div>
+        <div class="builders-hero">
+          <span class="stat-pill blue">𝕏 ${tweets.length} 位 Builders</span>
+          <span class="stat-pill violet">🎙️ ${podcasts.length} 期播客深读</span>
+          ${blogs.length ? `<span class="stat-pill emerald">📝 ${blogs.length} 篇官方博客</span>` : ""}
+          ${state.selectedTag !== "ALL" ? `<span class="stat-pill">筛选：${escapeHtml(state.selectedTag)}</span>` : ""}
         </div>
       `;
 
@@ -943,16 +1169,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           html += `
             <article class="card podcast-card">
               <div class="badges" style="margin-bottom:8px;">
-                <span class="badge signal">${escapeHtml(p.show)}</span>
+                <span class="badge podcast-show">🎙️ ${escapeHtml(p.show)}</span>
+                <span class="badge tone-violet">Podcast Remix</span>
                 <span class="badge">${escapeHtml(issue.date)}</span>
               </div>
               <h2 class="paper-headline">${escapeHtml(p.title)}</h2>
-              <div class="takeaway-banner"><strong>The Takeaway:</strong> ${escapeHtml(p.takeaway)}</div>
+              <div class="takeaway-banner">
+                <span class="block-label">🎯 The Takeaway</span>
+                <div>${escapeHtml(p.takeaway)}</div>
+              </div>
               <div class="podcast-body">
-                ${(p.paragraphs || []).map((para) => `<p>${escapeHtml(para)}</p>`).join("")}
+                ${formatPodcastParagraphs(p.paragraphs)}
               </div>
               <div class="card-actions">
-                <a class="pill-link primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">▶ Watch on YouTube</a>
+                <a class="pill-link youtube" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">▶ Watch on YouTube</a>
               </div>
             </article>
           `;
@@ -964,8 +1194,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         html += `<div class="sub-heading">📝 Official Blogs</div><div class="cards">`;
         for (const b of blogs) {
           html += `
-            <article class="card">
-              <div class="badges" style="margin-bottom:8px;"><span class="badge signal">${escapeHtml(b.blog || "Official Blog")}</span></div>
+            <article class="card blog-card">
+              <div class="badges" style="margin-bottom:8px;"><span class="badge blog-show">📝 ${escapeHtml(b.blog || "Official Blog")}</span></div>
               <h2 class="paper-headline">${escapeHtml(b.title)}</h2>
               <p class="tweet-text">${escapeHtml(b.summary)}</p>
               <div class="card-actions">
@@ -980,21 +1210,31 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       if (tweets.length) {
         html += `<div class="sub-heading">𝕏 AI Builders Updates</div><div class="tweets-grid">`;
         for (const t of tweets) {
+          const pal = BUILDER_PALETTES[hashStr(t.author || "") % BUILDER_PALETTES.length];
+          const avatarBg = isDark ? pal.darkBg : pal.bg;
+          const avatarFg = isDark ? pal.darkFg : pal.fg;
           const links = (t.urls || [])
-            .map((u, idx) => `<a class="pill-link" href="${escapeHtml(u)}" target="_blank" rel="noopener">↗ Post${(t.urls || []).length > 1 ? ` ${idx + 1}` : ""}</a>`)
+            .map((u, idx) => `<a class="pill-link primary" href="${escapeHtml(u)}" target="_blank" rel="noopener">↗ Post${(t.urls || []).length > 1 ? ` ${idx + 1}` : ""}</a>`)
             .join("");
-          const tags = (t.tags || []).map((tg) => `<span class="badge">${escapeHtml(tg)}</span>`).join("");
+          const tags = (t.tags || [])
+            .map((tg) => `<span class="badge ${tagToneClass(tg)}">${escapeHtml(tg)}</span>`)
+            .join("");
           html += `
-            <article class="tweet-card">
+            <article class="tweet-card" style="--card-accent:${pal.accent};">
               <div>
-                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
-                  <div class="tweet-author">${escapeHtml(t.author)}</div>
-                  <div class="badges">${tags}</div>
+                <div class="builder-head">
+                  <div class="avatar" style="--avatar-bg:${avatarBg};--avatar-fg:${avatarFg};">${escapeHtml(initials(t.author))}</div>
+                  <div>
+                    <div class="tweet-author">${escapeHtml(t.author)}</div>
+                    <div class="tweet-role">${escapeHtml(t.role || "")}</div>
+                  </div>
                 </div>
-                <div class="tweet-role">${escapeHtml(t.role || "")}</div>
                 <p class="tweet-text">${escapeHtml(t.summary)}</p>
               </div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;">${links}</div>
+              <div class="tweet-footer">
+                <div class="badges">${tags}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">${links}</div>
+              </div>
             </article>
           `;
         }
@@ -1002,7 +1242,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
 
       if (!podcasts.length && !blogs.length && !tweets.length) {
-        html += `<div class="empty-state">当前搜索词没有匹配的内容。</div>`;
+        html += `<div class="empty-state">当前搜索或筛选条件没有匹配的内容。</div>`;
       }
 
       return html;
@@ -1089,6 +1329,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const next = cur === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
       localStorage.setItem(STORAGE_THEME, next);
+      render();
     };
 
     render();
