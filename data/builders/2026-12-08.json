@@ -1,0 +1,264 @@
+{
+  "date": "2026-12-08",
+  "title": {
+    "zh": "AI Builders 每日精选：2026-12-08",
+    "en": "AI Builders Digest — December 8, 2026"
+  },
+  "language": "bilingual",
+  "generated_at": "2026-12-08T06:30:04Z",
+  "tweets": [
+    {
+      "author": "Swyx",
+      "role": {
+        "zh": "AI 工程师 · Latent Space / Cognition",
+        "en": "AI Engineer, Latent Space & Cognition"
+      },
+      "summary": {
+        "zh": "注意到 Codex 某天突然停止公布日活增长数据，而且居然没人抱怨、也没人觉得少了什么（附上了 petergostev 更新的最后一版图表）。与此同时，mohansolo 报告称 Antigravity 用户数已达 500 万，正好追上 Codex 今年 5 月时的体量。",
+        "en": "Pointed out that Codex abruptly stopped reporting daily growth numbers one day and nobody complained or seemed to miss it, citing the last updated chart from petergostev. Meanwhile, mohansolo now reports 5 million Antigravity users, putting it where Codex stood back in May."
+      },
+      "urls": [
+        "https://x.com/swyx/status/2130149628951793938"
+      ],
+      "tags": [
+        {
+          "zh": "编程 Agent",
+          "en": "Coding Agents"
+        },
+        {
+          "zh": "行业动态",
+          "en": "Industry"
+        }
+      ]
+    },
+    {
+      "author": "Josh Woodward",
+      "role": {
+        "zh": "Google Labs 与 Gemini App 副总裁",
+        "en": "VP, Google Labs & Gemini App"
+      },
+      "summary": {
+        "zh": "介绍了 Google Labs 的两项产品更新：Pillowfort 打破了创意工具「必须从零开始」的门槛，允许用户直接挑一个有趣示例点击 Remix 改造成新作品，他认为这种 Remix 模式将从表情包、视频和游戏迅速扩散到更多领域；另一款工具 Pomelli 则直击中小企业「不缺素材、缺剪辑」的痛点，可将现有照片和手机片段一键生成贴合品牌配色和字体的竖屏宣传视频、精彩集锦与循环短片。他同时预告 Neon 开启了编程与彩蛋的新时代。",
+        "en": "Highlighted two Google Labs updates: Pillowfort, which removes blank-canvas friction by letting users either start from scratch or grab an example and hit Remix (a pattern he expects to spread well beyond memes, videos, and games), and Pomelli, which targets editing as the real bottleneck for small businesses by turning existing photos and phone clips into vertical promo videos, highlight reels, and looping clips in their brand's colors and fonts. He also teased that Neon has unlocked a new era of coding and Easter eggs."
+      },
+      "urls": [
+        "https://x.com/joshwoodward/status/2130138895178506438",
+        "https://x.com/joshwoodward/status/2130022205451026576",
+        "https://x.com/joshwoodward/status/2129985085416042684"
+      ],
+      "tags": [
+        {
+          "zh": "产品",
+          "en": "Product"
+        },
+        {
+          "zh": "视频",
+          "en": "Video"
+        }
+      ]
+    },
+    {
+      "author": "Peter Yang",
+      "role": {
+        "zh": "AI 教程与访谈创作者",
+        "en": "AI tutorials and interviews"
+      },
+      "summary": {
+        "zh": "分享了 Spawn 创始人 jsnnsa 的一段硬核判断：「我们永远不会招一千个人」，因为如今的 AI agent 已经能完成大约一千人的工作量。对方坚持自己在 2024 年创办 Spawn 时的预言：完全有可能用不到 20 人的团队把公司做到 IPO，而且放到今天来看，所需人数可能还会更少。",
+        "en": "Shared a blunt headcount thesis from Spawn's jsnnsa: \"We will never hire a thousand people,\" because agents can now handle roughly a thousand people's worth of work. Spawn's founder stands by a 2024 prediction that a company can reach IPO with fewer than 20 people, and now believes it could take even fewer."
+      },
+      "urls": [
+        "https://x.com/petergyang/status/2130105107627102466"
+      ],
+      "tags": [
+        {
+          "zh": "Agent",
+          "en": "Agents"
+        },
+        {
+          "zh": "组织效率",
+          "en": "Org Efficiency"
+        }
+      ]
+    },
+    {
+      "author": "Google Labs",
+      "role": {
+        "zh": "Google AI 工具与实验团队",
+        "en": "Google's AI Tools & Experiments"
+      },
+      "summary": {
+        "zh": "宣布旗下 Pomelli 正式上线三种全新商业视频格式，可直接把手机相册素材转化为企业宣传片，包括多场景宣传视频、精彩集锦以及上手产品演示。",
+        "en": "Announced three new video formats in Pomelli that turn a camera roll directly into business promotional videos: multi-scene promo videos, highlight reels, and hands-on product demos."
+      },
+      "urls": [
+        "https://x.com/GoogleLabs/status/2129999575306187070"
+      ],
+      "tags": [
+        {
+          "zh": "产品发布",
+          "en": "Launch"
+        },
+        {
+          "zh": "视频",
+          "en": "Video"
+        }
+      ]
+    },
+    {
+      "author": "Amjad Masad",
+      "role": {
+        "zh": "Replit CEO",
+        "en": "Replit CEO"
+      },
+      "summary": {
+        "zh": "回顾了 1956 年 AI 学科创立之初的历史：当年第一个重大应用就是自动定理证明器，耗时十年写就《数学原理》的罗素对此赞不绝口，并预言「演绎逻辑中的一切都将能由机器完成」，Amjad 调侃道「不过也就花了 70 年而已」。另一条帖子里，他提到《Enterprise Vibe Coding with Replit》一书已登顶日本最大书店之一的商业类畅销榜第一名。",
+        "en": "Looked back to 1956, when AI was established as a field and its first major application was an automated theorem prover; Bertrand Russell, after spending a decade on Principia Mathematica, loved it and predicted that \"everything in deductive logic can be done by a machine,\" to which Masad dryly added, \"It only took 70 years.\" In another post, he noted that Enterprise Vibe Coding with Replit became the #1 business bestseller at one of Japan's largest bookstores."
+      },
+      "urls": [
+        "https://x.com/amasad/status/2129955003079250084",
+        "https://x.com/amasad/status/2130021644710396273"
+      ],
+      "tags": [
+        {
+          "zh": "AI 历史",
+          "en": "AI History"
+        },
+        {
+          "zh": "Vibe Coding",
+          "en": "Vibe Coding"
+        }
+      ]
+    },
+    {
+      "author": "Guillermo Rauch",
+      "role": {
+        "zh": "Vercel CEO",
+        "en": "Vercel CEO"
+      },
+      "summary": {
+        "zh": "披露了一个惊人的增长数据：Vercel 现在每 3 个月新增的部署量，已经超过了公司成立头 10 年的总和。他还感叹自己原本打算发一条「寻找能自主创建公司的 agent 创业方向」，结果发现这类 agent 早就已经落地；同时宣布 Vercel Sandbox 现已支持以 120fps 流畅串流 VTA6。",
+        "en": "Shared a dramatic growth milestone: every three months, Vercel now adds more deployments than the first ten years of its existence combined. He also noted he was about to post a \"request for startups\" for agents that build autonomous companies before realizing they are already here, and announced that Vercel Sandbox can now stream VTA6 at 120fps."
+      },
+      "urls": [
+        "https://x.com/rauchg/status/2129983256737259716",
+        "https://x.com/rauchg/status/2130009338416951585",
+        "https://x.com/rauchg/status/2130002505111400901"
+      ],
+      "tags": [
+        {
+          "zh": "基础设施",
+          "en": "Infrastructure"
+        },
+        {
+          "zh": "Agent",
+          "en": "Agents"
+        }
+      ]
+    },
+    {
+      "author": "Aaron Levie",
+      "role": {
+        "zh": "Box CEO",
+        "en": "Box CEO"
+      },
+      "summary": {
+        "zh": "直言「上下文（Context）对 agent 而言就是一切」，将直接决定企业能否真正从 AI 中撬动杠杆。过去知识管理一直是企业 IT 里最吃力不讨好的领域，信息极易过时、维护成本极高，而回报充其量是帮员工每天省下一小时找资料的时间。但 agent 彻底改写了这套账本：信息首次能以机器速度和近乎无限的规模被读取和处理，拿到正确上下文的收益成倍放大，用错信息的灾难也同样成比例暴增。谁能帮企业在人与 agent 之间把知识组织好、治理好、连通好，谁就握住了巨大的市场机会。",
+        "en": "Argues that \"context is everything for agents\" and will determine whether companies actually get real leverage from AI. Knowledge management was historically one of IT's most thankless chores because keeping data fresh took heavy maintenance for limited payoff (saving employees at best an hour a day). Agents flip that equation by reading and processing information at machine speed and near-infinite scale, dramatically magnifying both the leverage of accurate context and the disasters caused by stale or wrong data. Organizing, governing, and connecting enterprise knowledge between people and agents does not happen organically, creating a massive opportunity for builders."
+      },
+      "urls": [
+        "https://x.com/levie/status/2130181274728046692"
+      ],
+      "tags": [
+        {
+          "zh": "企业级 AI",
+          "en": "Enterprise AI"
+        },
+        {
+          "zh": "上下文工程",
+          "en": "Context Engineering"
+        }
+      ]
+    },
+    {
+      "author": "Ryo Lu",
+      "role": {
+        "zh": "设计师（Cursor，前 Notion / Stripe）",
+        "en": "Designer (Cursor, formerly Notion & Stripe)"
+      },
+      "summary": {
+        "zh": "宣布将高信息密度交互界面搬上手机端的 ryOS 已正式登陆 App Store，支持 iPhone、iPad 和 iPhone Duo。此外他还做客一档台湾播客，分享了个人经历，并点出当下软件行业面临的根本抉择：是用软件去取代人类，还是借此开启一场新的文艺复兴。",
+        "en": "Launched ryOS on the App Store, bringing high-density UI to mobile across iPhone, iPad, and iPhone Duo. He also appeared on a Taiwanese podcast sharing his background and framing the defining choice ahead for software: use it to replace humans, or use it to unlock a new renaissance."
+      },
+      "urls": [
+        "https://x.com/ryolu_/status/2129983077518922230",
+        "https://x.com/ryolu_/status/2129983303457579247",
+        "https://x.com/ryolu_/status/2129929845006303729"
+      ],
+      "tags": [
+        {
+          "zh": "产品设计",
+          "en": "Design"
+        },
+        {
+          "zh": "消费级软件",
+          "en": "Consumer Software"
+        }
+      ]
+    },
+    {
+      "author": "Nikunj Kothari",
+      "role": {
+        "zh": "FPV Ventures 合伙人",
+        "en": "FPV Ventures Partner"
+      },
+      "summary": {
+        "zh": "写了一篇长文剖析 AI 时代撕裂人心的「两头狼」：一边是深耕手艺五到十年的程序员和数学家，随着手写代码让位于更高层抽象、前沿数学难题接连被 AI 攻克，不少人陷入「我这辈子磨练的手艺还有什么意义」的存在主义失落；另一边则是充满能动性的普通人与跨界者（外科医生自己做出端到端医疗软件、懂销售的人亲手造出梦想产品，甚至朋友的奶奶用 Muse 聊天就开了店并做出教学工具），他们彻底摆脱了技能枷锁，唯一的限制只剩时间和行动力。他认为随着模型递归自我改进不断抬高抽象层，真正的出路在于把格局放大，拥抱「人类与 AI 协同」。另外他还分享了一个啼笑皆非的多 agent 翻车现场：日历上两个会议撞了时间，结果他手机上的六个个人 agent（Muse、Instinct、Wabi、Dots、Poke 和 Grok Bot）同时惊醒集体抓狂。",
+        "en": "Wrote a reflective essay on the \"two wolves\" splitting the AI world into existential disorientation and pure liberation. Lifelong craftspeople like software engineers and mathematicians are grappling with a real loss of identity as hand-coding gives way to higher abstractions and hard math problems fall to AI experiments, while high-agency non-specialists (a surgeon building end-to-end software, sales leaders shipping products, even a friend's grandma setting up a shop and teaching tools via Muse) are suddenly unshackled with only time and agency left as barriers. As recursive self-improvement raises abstraction levels further, he argues the mindset shift is becoming more ambitious around \"us AND AI.\" On a lighter note, he shared a funny multi-agent failure mode: two overlapping calendar meetings caused six personal agents (Muse, Instinct, Wabi, Dots, Poke, and Grok Bot) to wake up simultaneously and mass-panic on his phone."
+      },
+      "urls": [
+        "https://x.com/nikunj/status/2130134221817802837",
+        "https://x.com/nikunj/status/2129951697485328598"
+      ],
+      "tags": [
+        {
+          "zh": "Builders 思考",
+          "en": "Builders"
+        },
+        {
+          "zh": "多 Agent",
+          "en": "Multi-Agent"
+        }
+      ]
+    }
+  ],
+  "blogs": [],
+  "podcasts": [
+    {
+      "show": "Latent Space",
+      "title": {
+        "zh": "🔬 如何为单名患者建造一座工厂：Multiply Labs 创始人 Fred Parietti",
+        "en": "🔬 How to Build a Factory for One Patient — Fred Parietti, Multiply Labs"
+      },
+      "url": "https://www.youtube.com/watch?v=Ra9R_egIXLQ",
+      "takeaway": {
+        "zh": "实体 AI（Physical AI）眼下价值最高、最扎实的一块落地阵地不是通用家务人形机器人，而是生物制药生产：利用仅需 5 到 10 段视频演示即可学会复杂操作的无菌机器人集群，把原本稀缺如法拉利、天价如房产的个性化细胞疗法批量拉进寻常患者触手可及的范围。",
+        "en": "The most commercially urgent frontier for physical AI is not general-purpose domestic humanoids, but sterile biomanufacturing robots that learn complex manual lab tasks from just five to ten video demonstrations and turn bespoke, house-priced cell therapies into scalable medicines."
+      },
+      "paragraphs": {
+        "zh": [
+          "MIT 机械工程博士、Multiply Labs 联合创始人兼 CEO Fred Parietti 刚刚完成 7500 万美元 B 轮融资，专攻一个被整个 AI 圈严重忽视的环节：新药研发成功之后的「合规生产」。过去几年，行业向「数字科学家」和实验室药物发现机器人砸下数百亿美元，但实验室里做完测试直接倒掉、无须考虑无菌，而且仪器组合无穷无尽；真正要把 CAR-T 这类个体化细胞疗法（抽取患者自身免疫细胞、基因改造出能识别肿瘤的「传感器」、扩增后再回输体内）做成能打进人体的 FDA 合规药品，只要混进哪怕一颗细菌，整批细胞就会在几天内全军覆没。偏偏洁净室里最大的污染源恰恰是穿防护服的人类自己，因此 Fred 定下两条铁律：一是「人类就不该进洁净室」；二是「绝不碰生物学本身」，因为生物工艺堪称黑箱魔法，哪怕换个移液角度都可能让细胞死光，所有复杂度只能由机械和软件工程师硬扛下来。",
+          "在算法路线上，Fred 直言过去一年狂吸融资的遥操作（teleoperation）农场已经彻底过时，属于「非常 2025 年」的老办法。遥操作不仅烧钱难以扩展，更无法进入无菌洁净室：传感手套根本过不了合规审核，让科学家握着摇杆操作反而会扭曲他们处理软袋或挤出气泡时的自然手法。Multiply Labs 把 90% 到 95% 的确定性工序全部手写代码锁死，只对剩下 5% 到 10% 千奇百怪的灵巧操作启用模仿学习，且数据采集全靠科学家随身佩戴的视角相机。就在半年内，单任务所需演示样本从上百甚至上千次骤降到了 5 到 10 次。正如 Fred 所说：「你照常把平时要干的活做上五遍，现在就拥有了一台能干同样活的机器人。」",
+          "硬件形态上他同样反共识：一套标准工业系统大约应是 75% 专用设备搭配 25% 通用机器人。在全电抛光不锈钢密闭集群内部，倒挂在顶部的专用机械臂通过并行堆叠恒温培养箱，可同时为 100 至 120 名患者制备细胞，单台机器年产能达 2000 至 5000 剂（接近目前全球不到 2 万剂 CAR-T 年总产量的四分之一）；而在集群外部负责拆袋和上下料的则是带轮子的双臂人形机器人，坚决不要双腿，因为洁净室里根本没有楼梯，腿在工业场景纯属添乱和加成本。面对硅谷软件投资人动辄「做出一台原型机，量产一万台很容易」的盲目乐观，Multiply Labs 把 100% 的供应链团队从欧洲 F1 车队挖来，依托意大利北部、德国和瑞士现成的精密机电生态完成交付，而不是在 PPT 上空喊自建垂直整合工厂。",
+          "令人意外的是，如今卡住机器人普及的并不是 FDA。监管机构反而极其欢迎自动化，因为机器人能生成不可篡改的全流程只读日志。真正的阻力来自制药行业根深蒂固的组织惯性，导致如今全球每年能用上 CAR-T 的患者人数几乎和法拉利年产量（约 1.3 万辆）一样稀缺，单次治疗费用高达 50 万美元。Fred 认为细胞疗法不该卖成一套房子的价钱，而应该像 Model Y 一样走向 5 万美元级别的大规模普惠。他最后用一句话点破要害：「法拉利本该稀缺，细胞疗法不该稀缺。」"
+        ],
+        "en": [
+          "Fred Parietti, an MIT robotics PhD and co-founder and CEO of Multiply Labs (fresh off a $75 million Series B), builds robotic manufacturing systems for the unglamorous half of medicine that AI hype mostly ignores: producing regulated biological therapies after they are discovered. Billions have poured into \"digital scientists\" for lab discovery, where sterility does not matter and equipment changes daily. Manufacturing real patient drugs like CAR-T therapy (extracting a patient's own T-cells, genetically adding a tumor-targeting sensor, growing billions of copies, and infusing them back) is the opposite: a single stray bacterium ruins a two-week batch, yet humans inside clean rooms are the single biggest source of contamination. Parietti operates on two blunt rules: \"Humans shouldn't be in clean rooms,\" and \"never mess with biology.\" Because changing even a pipette angle can kill living cells, his engineers absorb all the complexity in stainless-steel hardware and software rather than altering the scientist's approved protocol.",
+          "On the AI side, Parietti dismisses last year's wave of teleoperation farms as \"very 2025.\" Teleoperation is too costly to scale and unusable in clean rooms, where sensorized gloves are banned and joysticks distort how scientists naturally manipulate soft fluid bags or squeeze out air bubbles. Instead, Multiply Labs hand-codes the 90–95% of deterministic steps and reserves imitation learning for the weird 5–10% dexterous long tail, trained from wearable first-person video so scientists are never disrupted. In just six months, sample requirements plunged from 100–1,000 examples to 5–10. As Parietti puts it: \"You do what you would do anyways five times, and now you've got a robot that can do the same thing.\"",
+          "His hardware philosophy is equally contrarian: roughly 75% purpose-built machines for throughput and 25% general-purpose robots for flexibility. Inside the sealed cluster, ceiling-mounted arms run 100 to 120 patients in parallel—yielding 2,000 to 5,000 CAR-T doses per year from one system, up to a quarter of today's sub-20,000 global supply. Outside, wheeled humanoids handle loading and de-bagging—explicitly without legs, since clean rooms have no stairs and legs only add cost and failure modes. Rejecting Silicon Valley's software-brained assumption that scaling hardware from one unit to 10,000 is easy, Multiply Labs hired 100% of its supply chain team from Formula 1 in Europe, tapping existing precision electromechanical factories across Northern Italy, Germany, and Switzerland.",
+          "Surprisingly, the FDA is not the roadblock—regulators love robots for their immutable, auditable logs. The real bottleneck is pharma's internal inertia, which keeps life-saving cell therapies priced like houses ($500,000) instead of Model Ys ($50,000), and roughly as rare globally as a Ferrari (~13,000 cars a year). \"Ferraris should be rare,\" Parietti argues. \"Cell therapy should not be rare.\""
+        ]
+      }
+    }
+  ]
+}
