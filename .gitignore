@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets & local env
+.env
+.env.*
+
+# Model weights, caches, and large data
+models/
+checkpoints/
+data/
+runs/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+
+# OS / Editor
+.DS_Store
+.ipynb_checkpoints/
