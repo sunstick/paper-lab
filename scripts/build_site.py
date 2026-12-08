@@ -192,7 +192,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       align-items: center;
       gap: 8px;
       flex: 1;
-      max-width: 340px;
+      max-width: 420px;
       justify-content: flex-end;
     }
 
@@ -209,6 +209,37 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     .search-input:focus {
       border-color: var(--accent);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      line-height: 1;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn:hover { color: var(--text); }
+
+    .lang-btn.active {
+      background: var(--surface);
+      color: var(--accent-text);
+      box-shadow: var(--shadow);
     }
 
     .icon-btn {
@@ -808,18 +839,22 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       <nav class="tabs" role="tablist">
         <button class="tab-btn active" data-tab="papers">
-          🧪 Paper Lab <span class="tab-count" id="count-papers">0</span>
+          🧪 <span id="tab-label-papers">Paper Lab</span> <span class="tab-count" id="count-papers">0</span>
         </button>
         <button class="tab-btn" data-tab="builders">
-          📡 Follow Builders <span class="tab-count" id="count-builders">0</span>
+          📡 <span id="tab-label-builders">Follow Builders</span> <span class="tab-count" id="count-builders">0</span>
         </button>
         <button class="tab-btn" data-tab="saved">
-          ★ 想复现 <span class="tab-count" id="count-saved">0</span>
+          ★ <span id="tab-label-saved">想复现</span> <span class="tab-count" id="count-saved">0</span>
         </button>
       </nav>
 
       <div class="top-actions">
         <input type="search" id="search-input" class="search-input" placeholder="搜索论文、概念、Builder..." />
+        <div class="lang-switch" id="lang-switch" role="group" aria-label="Language">
+          <button class="lang-btn" data-lang="zh" title="切换到中文">中</button>
+          <button class="lang-btn" data-lang="en" title="Switch to English">EN</button>
+        </div>
         <button class="icon-btn" id="theme-toggle" title="切换深色/浅色主题">🌓</button>
       </div>
     </div>
@@ -828,18 +863,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="layout">
     <aside class="sidebar">
       <div class="side-box">
-        <h3 class="side-title">历史归档</h3>
+        <h3 class="side-title" id="side-title-archive">历史归档</h3>
         <div class="date-list" id="date-list"></div>
       </div>
 
       <div class="side-box" id="tag-box">
-        <h3 class="side-title">主题筛选</h3>
+        <h3 class="side-title" id="side-title-tags">主题筛选</h3>
         <div class="tag-cloud" id="tag-cloud"></div>
       </div>
 
       <div class="meta-footer">
-        <div>构建时间：<span id="built-at"></span></div>
-        <div style="margin-top:4px;">本地运行 &amp; 兼容 GitHub Pages</div>
+        <div><span id="meta-built-label">构建时间：</span><span id="built-at"></span></div>
+        <div style="margin-top:4px;" id="meta-compat-note">本地运行 &amp; 兼容 GitHub Pages</div>
       </div>
     </aside>
 
@@ -855,6 +890,132 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     // Local storage keys
     const STORAGE_STARS = "paper_lab_starred_v1";
     const STORAGE_THEME = "paper_lab_theme_v1";
+    const STORAGE_LANG = "paper_lab_lang_v1";
+
+    // UI dictionary
+    const I18N = {
+      zh: {
+        htmlLang: "zh-CN",
+        docTitle: "AI Paper Lab & Builders 精选归档",
+        tabPapers: "Paper Lab",
+        tabBuilders: "Follow Builders",
+        tabSaved: "想复现",
+        searchPlaceholder: "搜索论文、概念、Builder...",
+        themeToggleTitle: "切换深色/浅色主题",
+        sideArchive: "历史归档",
+        sideTags: "主题筛选",
+        builtLabel: "构建时间：",
+        compatNote: "本地运行 & 兼容 GitHub Pages",
+        allIssues: "全部期数",
+        allTags: "全部",
+        noArchive: "暂无归档",
+        savedQueue: "收藏实验队列",
+        noRepo: "无官方仓库（可从零极简复现）",
+        computeLabel: "🖥️ 运行环境 / 复现成本：",
+        expLabel: "🧪 1 小时最小实验",
+        expandExp: "🧪 展开运行环境与 1 小时最小实验",
+        starredBtn: "★ 已加入复现清单",
+        starBtn: "☆ 想复现",
+        contextLabel: "🗺️ 前情提要（它在干嘛？之前卡在哪？）",
+        insightLabel: "💡 这篇论文的脑洞（颠覆了什么？）",
+        copyPromptBtn: "⚡ 复制「让 Agent 复现」指令",
+        savedHeader: "★ 想复现的论文队列",
+        papersHeaderAll: "Paper Lab 实验卡",
+        papersSub: (n) => `共 ${n} 张实验卡 · 优先展示 RSI / 自我进化 / Agent 范式突破`,
+        toggleExpand: "📖 切换为完整展开",
+        toggleCompact: "⚡ 扫读模式（折叠实验步骤）",
+        exportMarkdown: "📋 复制复现清单 Markdown",
+        emptyPapers: "没有匹配的论文卡片，试试清空搜索或切换筛选条件。",
+        emptyBuildersArchive: "还没有 Follow Builders 归档数据。",
+        emptyBuildersFilter: "当前搜索或筛选条件没有匹配的内容。",
+        buildersStatTweets: (n) => `𝕏 ${n} 位 Builders`,
+        buildersStatPodcasts: (n) => `🎙️ ${n} 期播客深读`,
+        buildersStatBlogs: (n) => `📝 ${n} 篇官方博客`,
+        buildersFilterPrefix: "筛选：",
+        subPodcasts: "🎙️ 精选播客深读",
+        podcastBadge: "播客精炼",
+        takeawayLabel: "🎯 核心结论",
+        watchYoutube: "▶ 去 YouTube 观看",
+        subBlogs: "📝 官方博客",
+        blogFallback: "官方博客",
+        readArticle: "↗ 阅读原文",
+        subTweets: "𝕏 AI Builders 动态",
+        postLink: (idx, total) => `↗ 原帖${total > 1 ? ` ${idx + 1}` : ""}`,
+        toastRemovedStar: "已移出复现清单",
+        toastAddedStar: "已加入「想复现」清单 ★",
+        toastCopiedPrompt: "已复制复现指令，可直接粘贴给 Agent！",
+        toastCopyPromptFail: "复制失败，请手动复制链接",
+        toastCopiedMd: "已复制复现清单 Markdown！",
+        toastCopyFail: "复制失败",
+        toastLangSwitched: "已切换为中文",
+      },
+      en: {
+        htmlLang: "en",
+        docTitle: "AI Paper Lab & Builders Digest",
+        tabPapers: "Paper Lab",
+        tabBuilders: "Follow Builders",
+        tabSaved: "Repro Queue",
+        searchPlaceholder: "Search papers, concepts, builders...",
+        themeToggleTitle: "Toggle light / dark theme",
+        sideArchive: "Archive",
+        sideTags: "Filter by Topic",
+        builtLabel: "Built: ",
+        compatNote: "Offline-ready & GitHub Pages compatible",
+        allIssues: "All Issues",
+        allTags: "All",
+        noArchive: "No archives yet",
+        savedQueue: "Saved Repro Queue",
+        noRepo: "No official repo (clean-room mini repro)",
+        computeLabel: "🖥️ Compute & Setup: ",
+        expLabel: "🧪 1-Hour Mini-Experiment",
+        expandExp: "🧪 Expand compute & 1-hour mini-experiment",
+        starredBtn: "★ In Repro Queue",
+        starBtn: "☆ Save to Repro",
+        contextLabel: "🗺️ Context (What problem & what was stuck?)",
+        insightLabel: "💡 Core Insight (What's new?)",
+        copyPromptBtn: "⚡ Copy Agent Repro Prompt",
+        savedHeader: "★ Saved Reproduction Queue",
+        papersHeaderAll: "Paper Lab Experiment Cards",
+        papersSub: (n) => `${n} experiment card${n === 1 ? "" : "s"} · Prioritizing RSI, self-improvement & agent paradigm shifts`,
+        toggleExpand: "📖 Expand All Details",
+        toggleCompact: "⚡ Compact Scan Mode",
+        exportMarkdown: "📋 Copy Queue as Markdown",
+        emptyPapers: "No matching experiment cards. Try clearing your search or topic filter.",
+        emptyBuildersArchive: "No Follow Builders archives yet.",
+        emptyBuildersFilter: "No matching items for the current search or filter.",
+        buildersStatTweets: (n) => `𝕏 ${n} Builder${n === 1 ? "" : "s"}`,
+        buildersStatPodcasts: (n) => `🎙️ ${n} Podcast Deep-Dive${n === 1 ? "" : "s"}`,
+        buildersStatBlogs: (n) => `📝 ${n} Official Blog${n === 1 ? "" : "s"}`,
+        buildersFilterPrefix: "Topic: ",
+        subPodcasts: "🎙️ Featured Podcast Remix",
+        podcastBadge: "Podcast Remix",
+        takeawayLabel: "🎯 The Takeaway",
+        watchYoutube: "▶ Watch on YouTube",
+        subBlogs: "📝 Official Blogs",
+        blogFallback: "Official Blog",
+        readArticle: "↗ Read Article",
+        subTweets: "𝕏 AI Builders Updates",
+        postLink: (idx, total) => `↗ Post${total > 1 ? ` ${idx + 1}` : ""}`,
+        toastRemovedStar: "Removed from Repro Queue",
+        toastAddedStar: "Added to Repro Queue ★",
+        toastCopiedPrompt: "Copied reproduction prompt — paste directly into your Agent!",
+        toastCopyPromptFail: "Copy failed — please copy the link manually",
+        toastCopiedMd: "Copied Repro Queue as Markdown!",
+        toastCopyFail: "Copy failed",
+        toastLangSwitched: "Switched to English",
+      },
+    };
+
+    function detectInitialLang() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qLang = (params.get("lang") || "").toLowerCase();
+        if (qLang === "en" || qLang === "zh") return qLang;
+      } catch {}
+      const saved = localStorage.getItem(STORAGE_LANG);
+      if (saved === "en" || saved === "zh") return saved;
+      return "zh";
+    }
 
     // Theme init
     const savedTheme = localStorage.getItem(STORAGE_THEME);
@@ -881,6 +1042,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     const state = {
+      lang: detectInitialLang(),
       tab: "papers",
       selectedDate: "ALL",
       selectedTag: "ALL",
@@ -888,6 +1050,63 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       compact: false,
       stars: loadStars(),
     };
+
+    function ui() {
+      return I18N[state.lang] || I18N.zh;
+    }
+
+    // Backwards-compatible localization helpers
+    function loc(val, lang = state.lang) {
+      if (val == null) return "";
+      if (typeof val === "string" || typeof val === "number") return String(val);
+      if (typeof val === "object" && !Array.isArray(val)) {
+        return String(val[lang] ?? val.zh ?? val.en ?? "");
+      }
+      return "";
+    }
+
+    function locList(val, lang = state.lang) {
+      if (!val) return [];
+      if (Array.isArray(val)) return val.map((x) => loc(x, lang));
+      if (typeof val === "object") {
+        const arr = val[lang] || val.zh || val.en || [];
+        return Array.isArray(arr) ? arr.map((x) => loc(x, lang)) : [];
+      }
+      return [];
+    }
+
+    function normTags(tags) {
+      if (!tags) return [];
+      if (Array.isArray(tags)) {
+        return tags.map((t) => {
+          if (typeof t === "string") return { key: t, zh: t, en: t };
+          const zh = String(t.zh ?? t.en ?? "");
+          const en = String(t.en ?? t.zh ?? "");
+          return { key: en || zh, zh, en };
+        });
+      }
+      if (typeof tags === "object") {
+        const zhs = Array.isArray(tags.zh) ? tags.zh : [];
+        const ens = Array.isArray(tags.en) ? tags.en : [];
+        const len = Math.max(zhs.length, ens.length);
+        const out = [];
+        for (let i = 0; i < len; i++) {
+          const zh = String(zhs[i] ?? ens[i] ?? "");
+          const en = String(ens[i] ?? zhs[i] ?? "");
+          out.push({ key: en || zh, zh, en });
+        }
+        return out;
+      }
+      return [];
+    }
+
+    function allSearchText(val) {
+      if (val == null) return "";
+      if (typeof val === "string" || typeof val === "number") return String(val);
+      if (Array.isArray(val)) return val.map(allSearchText).join(" ");
+      if (typeof val === "object") return Object.values(val).map(allSearchText).join(" ");
+      return "";
+    }
 
     function saveStars() {
       localStorage.setItem(STORAGE_STARS, JSON.stringify([...state.stars]));
@@ -918,6 +1137,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       return out;
     }
 
+    function updateStaticChrome() {
+      const t = ui();
+      document.documentElement.lang = t.htmlLang;
+      document.title = t.docTitle;
+      document.getElementById("tab-label-papers").textContent = t.tabPapers;
+      document.getElementById("tab-label-builders").textContent = t.tabBuilders;
+      document.getElementById("tab-label-saved").textContent = t.tabSaved;
+      document.getElementById("search-input").placeholder = t.searchPlaceholder;
+      document.getElementById("theme-toggle").title = t.themeToggleTitle;
+      document.getElementById("side-title-archive").textContent = t.sideArchive;
+      document.getElementById("side-title-tags").textContent = t.sideTags;
+      document.getElementById("meta-built-label").textContent = t.builtLabel;
+      document.getElementById("meta-compat-note").textContent = t.compatNote;
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === state.lang);
+      });
+    }
+
     function updateCounts() {
       const totalPapers = allPapersFlat().length;
       const totalBuilderIssues = (DATA.builders || []).length;
@@ -928,26 +1165,31 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     function renderSidebar() {
+      const t = ui();
       const dateList = document.getElementById("date-list");
       const tagBox = document.getElementById("tag-box");
       const tagCloud = document.getElementById("tag-cloud");
 
       if (state.tab === "papers") {
         const issues = DATA.papers || [];
-        let html = `<button class="date-item ${state.selectedDate === "ALL" ? "active" : ""}" data-date="ALL"><span>全部期数</span><span>${allPapersFlat().length}</span></button>`;
+        let html = `<button class="date-item ${state.selectedDate === "ALL" ? "active" : ""}" data-date="ALL"><span>${escapeHtml(t.allIssues)}</span><span>${allPapersFlat().length}</span></button>`;
         for (const iss of issues) {
           html += `<button class="date-item ${state.selectedDate === iss.date ? "active" : ""}" data-date="${escapeHtml(iss.date)}"><span>${escapeHtml(iss.date)}</span><span>${(iss.papers || []).length}</span></button>`;
         }
         dateList.innerHTML = html;
 
-        const tagCounts = new Map();
+        const tagMap = new Map();
         for (const p of allPapersFlat()) {
-          for (const t of p.tags || []) tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+          for (const tg of normTags(p.tags)) {
+            const cur = tagMap.get(tg.key) || { label: tg[state.lang] || tg.key, count: 0 };
+            cur.count += 1;
+            tagMap.set(tg.key, cur);
+          }
         }
         tagBox.style.display = "block";
-        let th = `<button class="tag-filter ${state.selectedTag === "ALL" ? "active" : ""}" data-tag="ALL">全部</button>`;
-        for (const [tag, cnt] of [...tagCounts.entries()].sort((a, b) => b[1] - a[1])) {
-          th += `<button class="tag-filter ${state.selectedTag === tag ? "active" : ""}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)} (${cnt})</button>`;
+        let th = `<button class="tag-filter ${state.selectedTag === "ALL" ? "active" : ""}" data-tag="ALL">${escapeHtml(t.allTags)}</button>`;
+        for (const [key, info] of [...tagMap.entries()].sort((a, b) => b[1].count - a[1].count)) {
+          th += `<button class="tag-filter ${state.selectedTag === key ? "active" : ""}" data-tag="${escapeHtml(key)}">${escapeHtml(info.label)} (${info.count})</button>`;
         }
         tagCloud.innerHTML = th;
       } else if (state.tab === "builders") {
@@ -960,25 +1202,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           const n = (iss.tweets || []).length + (iss.podcasts || []).length + (iss.blogs || []).length;
           html += `<button class="date-item ${state.selectedDate === iss.date ? "active" : ""}" data-date="${escapeHtml(iss.date)}"><span>${escapeHtml(iss.date)}</span><span>${n}</span></button>`;
         }
-        dateList.innerHTML = html || `<div style="font-size:13px;color:var(--text-muted)">暂无归档</div>`;
+        dateList.innerHTML = html || `<div style="font-size:13px;color:var(--text-muted)">${escapeHtml(t.noArchive)}</div>`;
 
         const activeIssue = issues.find((x) => x.date === state.selectedDate) || issues[0];
-        const tagCounts = new Map();
-        for (const t of (activeIssue && activeIssue.tweets) || []) {
-          for (const tg of t.tags || []) tagCounts.set(tg, (tagCounts.get(tg) || 0) + 1);
+        const tagMap = new Map();
+        for (const tw of (activeIssue && activeIssue.tweets) || []) {
+          for (const tg of normTags(tw.tags)) {
+            const cur = tagMap.get(tg.key) || { label: tg[state.lang] || tg.key, count: 0 };
+            cur.count += 1;
+            tagMap.set(tg.key, cur);
+          }
         }
-        if (tagCounts.size) {
+        if (tagMap.size) {
           tagBox.style.display = "block";
-          let th = `<button class="tag-filter ${state.selectedTag === "ALL" ? "active" : ""}" data-tag="ALL">全部</button>`;
-          for (const [tag, cnt] of [...tagCounts.entries()].sort((a, b) => b[1] - a[1])) {
-            th += `<button class="tag-filter ${state.selectedTag === tag ? "active" : ""}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)} (${cnt})</button>`;
+          let th = `<button class="tag-filter ${state.selectedTag === "ALL" ? "active" : ""}" data-tag="ALL">${escapeHtml(t.allTags)}</button>`;
+          for (const [key, info] of [...tagMap.entries()].sort((a, b) => b[1].count - a[1].count)) {
+            th += `<button class="tag-filter ${state.selectedTag === key ? "active" : ""}" data-tag="${escapeHtml(key)}">${escapeHtml(info.label)} (${info.count})</button>`;
           }
           tagCloud.innerHTML = th;
         } else {
           tagBox.style.display = "none";
         }
       } else {
-        dateList.innerHTML = `<button class="date-item active" data-date="ALL"><span>收藏实验队列</span><span>${state.stars.size}</span></button>`;
+        dateList.innerHTML = `<button class="date-item active" data-date="ALL"><span>${escapeHtml(t.savedQueue)}</span><span>${state.stars.size}</span></button>`;
         tagBox.style.display = "none";
       }
 
@@ -997,56 +1243,62 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     function renderPaperCard(p) {
+      const t = ui();
       const isStarred = state.stars.has(p.id);
-      const tierCls = (p.tier || "").includes("Tier A") ? "tier-a" : "tier-b";
+      const tierText = loc(p.tier) || "Experiment";
+      const tierCls = tierText.includes("Tier A") ? "tier-a" : "tier-b";
+      const tags = normTags(p.tags);
+      const signals = locList(p.signals);
       const badges = [
-        `<span class="badge ${tierCls}">${escapeHtml(p.tier || "Experiment")}</span>`,
-        ...(p.tags || []).map((t) => `<span class="badge ${t.includes("RSI") ? "rsi" : ""}">${escapeHtml(t)}</span>`),
-        ...(p.signals || []).map((s) => `<span class="badge signal">${escapeHtml(s)}</span>`),
+        `<span class="badge ${tierCls}">${escapeHtml(tierText)}</span>`,
+        ...tags.map((tg) => `<span class="badge ${tg.key.includes("RSI") ? "rsi" : ""}">${escapeHtml(tg[state.lang] || tg.key)}</span>`),
+        ...signals.map((s) => `<span class="badge signal">${escapeHtml(s)}</span>`),
       ].join("");
 
-      const stepsHtml = (p.experiment_steps || [])
+      const stepsHtml = locList(p.experiment_steps)
         .map((st) => `<li>${escapeHtml(st)}</li>`)
         .join("");
 
       const ghBtn = p.github_url
         ? `<a class="pill-link" href="${escapeHtml(p.github_url)}" target="_blank" rel="noopener">💻 GitHub${p.github_stars ? ` (${p.github_stars}★)` : ""}</a>`
-        : `<span class="pill-link" style="opacity:0.6;cursor:default;">无官方仓库（可从零极简复现）</span>`;
+        : `<span class="pill-link" style="opacity:0.6;cursor:default;">${escapeHtml(t.noRepo)}</span>`;
 
       const reproBody = `
           <div class="compute-box">
-            <strong>🖥️ 运行环境 / 复现成本：</strong>${escapeHtml(p.compute_summary)}
+            <strong>${escapeHtml(t.computeLabel)}</strong>${escapeHtml(loc(p.compute_summary))}
           </div>
 
           <div>
-            <span class="block-label">🧪 1 小时最小实验</span>
+            <span class="block-label">${escapeHtml(t.expLabel)}</span>
             <ol class="exp-list">${stepsHtml}</ol>
           </div>
       `;
 
       const reproSection = state.compact
-        ? `<details class="exp-details"><summary>🧪 展开运行环境与 1 小时最小实验</summary>${reproBody}</details>`
+        ? `<details class="exp-details"><summary>${escapeHtml(t.expandExp)}</summary>${reproBody}</details>`
         : reproBody;
+
+      const affiliation = loc(p.affiliation);
 
       return `
         <article class="card">
           <div class="card-top">
             <div class="badges">${badges}</div>
             <button class="star-btn ${isStarred ? "starred" : ""}" data-star="${escapeHtml(p.id)}">
-              ${isStarred ? "★ 已加入复现清单" : "☆ 想复现"}
+              ${escapeHtml(isStarred ? t.starredBtn : t.starBtn)}
             </button>
           </div>
-          <h2 class="paper-headline">${escapeHtml(p.headline)}</h2>
-          <p class="paper-title-en">${escapeHtml(p.title)} · ${escapeHtml(p.affiliation || "")} (${escapeHtml(p.published || p.issue_date)})</p>
+          <h2 class="paper-headline">${escapeHtml(loc(p.headline))}</h2>
+          <p class="paper-title-en">${escapeHtml(p.title)}${affiliation ? ` · ${escapeHtml(affiliation)}` : ""} (${escapeHtml(p.published || p.issue_date)})</p>
 
           <div class="context-box">
-            <span class="block-label">🗺️ 前情提要（它在干嘛？之前卡在哪？）</span>
-            <div>${escapeHtml(p.context)}</div>
+            <span class="block-label">${escapeHtml(t.contextLabel)}</span>
+            <div>${escapeHtml(loc(p.context))}</div>
           </div>
 
           <div class="insight-box">
-            <span class="block-label">💡 这篇论文的脑洞（颠覆了什么？）</span>
-            <div>${escapeHtml(p.insight)}</div>
+            <span class="block-label">${escapeHtml(t.insightLabel)}</span>
+            <div>${escapeHtml(loc(p.insight))}</div>
           </div>
 
           ${reproSection}
@@ -1054,13 +1306,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           <div class="card-actions">
             <a class="pill-link primary" href="${escapeHtml(p.arxiv_url)}" target="_blank" rel="noopener">📄 arXiv:${escapeHtml(p.id)}</a>
             ${ghBtn}
-            <button class="pill-link" data-copy-prompt="${escapeHtml(p.id)}">⚡ 复制「让 Agent 复现」指令</button>
+            <button class="pill-link" data-copy-prompt="${escapeHtml(p.id)}">${escapeHtml(t.copyPromptBtn)}</button>
           </div>
         </article>
       `;
     }
 
     function renderPapersView(onlyStarred = false) {
+      const t = ui();
       const q = state.query.trim().toLowerCase();
       let papers = allPapersFlat();
       if (onlyStarred) {
@@ -1070,40 +1323,39 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           papers = papers.filter((p) => p.issue_date === state.selectedDate);
         }
         if (state.selectedTag !== "ALL") {
-          papers = papers.filter((p) => (p.tags || []).includes(state.selectedTag));
+          papers = papers.filter((p) => normTags(p.tags).some((tg) => tg.key === state.selectedTag));
         }
       }
       if (q) {
         papers = papers.filter((p) =>
-          [p.headline, p.title, p.context, p.insight, p.compute_summary, ...(p.tags || []), ...(p.signals || [])]
-            .join(" ")
+          allSearchText([p.id, p.headline, p.title, p.affiliation, p.context, p.insight, p.compute_summary, p.tags, p.signals])
             .toLowerCase()
             .includes(q)
         );
       }
 
       const headerTitle = onlyStarred
-        ? "★ 想复现的论文队列"
+        ? t.savedHeader
         : state.selectedDate === "ALL"
-        ? "Paper Lab 实验卡"
+        ? t.papersHeaderAll
         : `Paper Lab — ${state.selectedDate}`;
 
       const headerActions = `
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <button class="pill-link" id="toggle-compact">${state.compact ? "📖 切换为完整展开" : "⚡ 扫读模式（折叠实验步骤）"}</button>
-          ${onlyStarred && papers.length ? `<button class="pill-link primary" id="export-stars">📋 复制复现清单 Markdown</button>` : ""}
+          <button class="pill-link" id="toggle-compact">${escapeHtml(state.compact ? t.toggleExpand : t.toggleCompact)}</button>
+          ${onlyStarred && papers.length ? `<button class="pill-link primary" id="export-stars">${escapeHtml(t.exportMarkdown)}</button>` : ""}
         </div>
       `;
 
       const body = papers.length
         ? `<div class="cards">${papers.map(renderPaperCard).join("")}</div>`
-        : `<div class="empty-state">没有匹配的论文卡片，试试清空搜索或切换筛选条件。</div>`;
+        : `<div class="empty-state">${escapeHtml(t.emptyPapers)}</div>`;
 
       return `
         <div class="section-header">
           <div>
             <h1 class="section-title">${escapeHtml(headerTitle)}</h1>
-            <p class="section-sub">共 ${papers.length} 张实验卡 · 优先展示 RSI / 自我进化 / Agent 范式突破</p>
+            <p class="section-sub">${escapeHtml(t.papersSub(papers.length))}</p>
           </div>
           ${headerActions}
         </div>
@@ -1126,8 +1378,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       return h;
     }
 
-    function tagToneClass(tag) {
-      const low = String(tag || "").toLowerCase();
+    function tagToneClass(tagKey) {
+      const low = String(tagKey || "").toLowerCase();
       if (low.includes("agent") || low.includes("system") || low.includes("engineering")) return "tone-blue";
       if (low.includes("product") || low.includes("tool") || low.includes("coding")) return "tone-violet";
       if (low.includes("enterprise") || low.includes("workflow") || low.includes("token")) return "tone-emerald";
@@ -1148,8 +1400,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const shifts = [];
       let shiftIdx = 0;
       for (const raw of paragraphs || []) {
-        const escaped = escapeHtml(raw).replace(/&quot;([^&]{12,180})&quot;/g, '<span class="inline-quote">“$1”</span>');
-        const m = escaped.match(/^((?:First|Second|Third|Fourth|Finally),\s*[^.]{6,95}\.)\s*(.*)$/);
+        const escaped = escapeHtml(raw)
+          .replace(/&quot;([^&]{12,180})&quot;/g, '<span class="inline-quote">“$1”</span>')
+          .replace(/：「([^」]{12,120})」/g, '：<span class="inline-quote">「$1」</span>');
+        const mEn = escaped.match(/^((?:First|Second|Third|Fourth|Finally),\s*[^.]{6,95}\.)\s*(.*)$/);
+        const mZh = escaped.match(/^((?:第一|第二|第三|第四|首先|其次|最后)[，,：:]\s*[^。！]{4,55}[。！])\s*(.*)$/);
+        const m = mEn || mZh;
         if (m) {
           const color = shiftColors[shiftIdx % shiftColors.length];
           shiftIdx++;
@@ -1162,59 +1418,68 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     }
 
     function renderBuildersView() {
+      const t = ui();
       const issues = DATA.builders || [];
       if (!issues.length) {
-        return `<div class="empty-state">还没有 Follow Builders 归档数据。</div>`;
+        return `<div class="empty-state">${escapeHtml(t.emptyBuildersArchive)}</div>`;
       }
       const issue = issues.find((x) => x.date === state.selectedDate) || issues[0];
       const q = state.query.trim().toLowerCase();
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
 
       const podcasts = (issue.podcasts || []).filter((p) =>
-        state.selectedTag === "ALL" && (!q || [p.show, p.title, p.takeaway, ...(p.paragraphs || [])].join(" ").toLowerCase().includes(q))
+        state.selectedTag === "ALL" && (!q || allSearchText([p.show, p.title, p.takeaway, p.paragraphs]).toLowerCase().includes(q))
       );
       const blogs = (issue.blogs || []).filter((b) =>
-        state.selectedTag === "ALL" && (!q || [b.blog, b.title, b.summary].join(" ").toLowerCase().includes(q))
+        state.selectedTag === "ALL" && (!q || allSearchText([b.blog, b.title, b.summary]).toLowerCase().includes(q))
       );
-      const tweets = (issue.tweets || []).filter((t) =>
-        (state.selectedTag === "ALL" || (t.tags || []).includes(state.selectedTag)) &&
-        (!q || [t.author, t.role, t.summary, ...(t.tags || [])].join(" ").toLowerCase().includes(q))
+      const tweets = (issue.tweets || []).filter((tw) =>
+        (state.selectedTag === "ALL" || normTags(tw.tags).some((tg) => tg.key === state.selectedTag)) &&
+        (!q || allSearchText([tw.author, tw.role, tw.summary, tw.tags]).toLowerCase().includes(q))
       );
+
+      let activeTagLabel = state.selectedTag;
+      if (state.selectedTag !== "ALL") {
+        for (const tw of issue.tweets || []) {
+          const found = normTags(tw.tags).find((tg) => tg.key === state.selectedTag);
+          if (found) { activeTagLabel = found[state.lang] || found.key; break; }
+        }
+      }
 
       let html = `
         <div class="section-header">
           <div>
-            <h1 class="section-title">${escapeHtml(issue.title || `AI Builders Digest — ${issue.date}`)}</h1>
+            <h1 class="section-title">${escapeHtml(loc(issue.title) || `AI Builders Digest — ${issue.date}`)}</h1>
           </div>
         </div>
         <div class="builders-hero">
-          <span class="stat-pill blue">𝕏 ${tweets.length} 位 Builders</span>
-          <span class="stat-pill violet">🎙️ ${podcasts.length} 期播客深读</span>
-          ${blogs.length ? `<span class="stat-pill emerald">📝 ${blogs.length} 篇官方博客</span>` : ""}
-          ${state.selectedTag !== "ALL" ? `<span class="stat-pill">筛选：${escapeHtml(state.selectedTag)}</span>` : ""}
+          <span class="stat-pill blue">${escapeHtml(t.buildersStatTweets(tweets.length))}</span>
+          <span class="stat-pill violet">${escapeHtml(t.buildersStatPodcasts(podcasts.length))}</span>
+          ${blogs.length ? `<span class="stat-pill emerald">${escapeHtml(t.buildersStatBlogs(blogs.length))}</span>` : ""}
+          ${state.selectedTag !== "ALL" ? `<span class="stat-pill">${escapeHtml(t.buildersFilterPrefix + activeTagLabel)}</span>` : ""}
         </div>
       `;
 
       if (podcasts.length) {
-        html += `<div class="sub-heading">🎙️ Featured Podcast Remix</div><div class="cards">`;
+        html += `<div class="sub-heading">${escapeHtml(t.subPodcasts)}</div><div class="cards">`;
         for (const p of podcasts) {
           html += `
             <article class="card podcast-card">
               <div class="badges" style="margin-bottom:8px;">
-                <span class="badge podcast-show">🎙️ ${escapeHtml(p.show)}</span>
-                <span class="badge tone-violet">Podcast Remix</span>
+                <span class="badge podcast-show">🎙️ ${escapeHtml(loc(p.show))}</span>
+                <span class="badge tone-violet">${escapeHtml(t.podcastBadge)}</span>
                 <span class="badge">${escapeHtml(issue.date)}</span>
               </div>
-              <h2 class="paper-headline">${escapeHtml(p.title)}</h2>
+              <h2 class="paper-headline">${escapeHtml(loc(p.title))}</h2>
               <div class="takeaway-banner">
-                <span class="block-label">🎯 The Takeaway</span>
-                <div>${escapeHtml(p.takeaway)}</div>
+                <span class="block-label">${escapeHtml(t.takeawayLabel)}</span>
+                <div>${escapeHtml(loc(p.takeaway))}</div>
               </div>
               <div class="podcast-body">
-                ${formatPodcastParagraphs(p.paragraphs)}
+                ${formatPodcastParagraphs(locList(p.paragraphs))}
               </div>
               <div class="card-actions">
-                <a class="pill-link youtube" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">▶ Watch on YouTube</a>
+                <a class="pill-link youtube" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">${escapeHtml(t.watchYoutube)}</a>
               </div>
             </article>
           `;
@@ -1223,15 +1488,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
 
       if (blogs.length) {
-        html += `<div class="sub-heading">📝 Official Blogs</div><div class="cards">`;
+        html += `<div class="sub-heading">${escapeHtml(t.subBlogs)}</div><div class="cards">`;
         for (const b of blogs) {
           html += `
             <article class="card blog-card">
-              <div class="badges" style="margin-bottom:8px;"><span class="badge blog-show">📝 ${escapeHtml(b.blog || "Official Blog")}</span></div>
-              <h2 class="paper-headline">${escapeHtml(b.title)}</h2>
-              <p class="tweet-text">${escapeHtml(b.summary)}</p>
+              <div class="badges" style="margin-bottom:8px;"><span class="badge blog-show">📝 ${escapeHtml(loc(b.blog) || t.blogFallback)}</span></div>
+              <h2 class="paper-headline">${escapeHtml(loc(b.title))}</h2>
+              <p class="tweet-text">${escapeHtml(loc(b.summary))}</p>
               <div class="card-actions">
-                <a class="pill-link primary" href="${escapeHtml(b.url)}" target="_blank" rel="noopener">↗ Read Article</a>
+                <a class="pill-link primary" href="${escapeHtml(b.url)}" target="_blank" rel="noopener">${escapeHtml(t.readArticle)}</a>
               </div>
             </article>
           `;
@@ -1240,28 +1505,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
 
       if (tweets.length) {
-        html += `<div class="sub-heading">𝕏 AI Builders Updates</div><div class="tweets-grid">`;
-        for (const t of tweets) {
-          const pal = BUILDER_PALETTES[hashStr(t.author || "") % BUILDER_PALETTES.length];
+        html += `<div class="sub-heading">${escapeHtml(t.subTweets)}</div><div class="tweets-grid">`;
+        for (const tw of tweets) {
+          const pal = BUILDER_PALETTES[hashStr(tw.author || "") % BUILDER_PALETTES.length];
           const avatarBg = isDark ? pal.darkBg : pal.bg;
           const avatarFg = isDark ? pal.darkFg : pal.fg;
-          const links = (t.urls || [])
-            .map((u, idx) => `<a class="pill-link primary" href="${escapeHtml(u)}" target="_blank" rel="noopener">↗ Post${(t.urls || []).length > 1 ? ` ${idx + 1}` : ""}</a>`)
+          const urls = tw.urls || [];
+          const links = urls
+            .map((u, idx) => `<a class="pill-link primary" href="${escapeHtml(u)}" target="_blank" rel="noopener">${escapeHtml(t.postLink(idx, urls.length))}</a>`)
             .join("");
-          const tags = (t.tags || [])
-            .map((tg) => `<span class="badge ${tagToneClass(tg)}">${escapeHtml(tg)}</span>`)
+          const tags = normTags(tw.tags)
+            .map((tg) => `<span class="badge ${tagToneClass(tg.key)}">${escapeHtml(tg[state.lang] || tg.key)}</span>`)
             .join("");
           html += `
             <article class="tweet-card" style="--card-accent:${pal.accent};">
               <div>
                 <div class="builder-head">
-                  <div class="avatar" style="--avatar-bg:${avatarBg};--avatar-fg:${avatarFg};">${escapeHtml(initials(t.author))}</div>
+                  <div class="avatar" style="--avatar-bg:${avatarBg};--avatar-fg:${avatarFg};">${escapeHtml(initials(tw.author))}</div>
                   <div>
-                    <div class="tweet-author">${escapeHtml(t.author)}</div>
-                    <div class="tweet-role">${escapeHtml(t.role || "")}</div>
+                    <div class="tweet-author">${escapeHtml(tw.author)}</div>
+                    <div class="tweet-role">${escapeHtml(loc(tw.role))}</div>
                   </div>
                 </div>
-                <p class="tweet-text">${escapeHtml(t.summary)}</p>
+                <p class="tweet-text">${escapeHtml(loc(tw.summary))}</p>
               </div>
               <div class="tweet-footer">
                 <div class="badges">${tags}</div>
@@ -1274,23 +1540,34 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
 
       if (!podcasts.length && !blogs.length && !tweets.length) {
-        html += `<div class="empty-state">当前搜索或筛选条件没有匹配的内容。</div>`;
+        html += `<div class="empty-state">${escapeHtml(t.emptyBuildersFilter)}</div>`;
       }
 
       return html;
     }
 
+    function buildReproPrompt(p) {
+      const steps = locList(p.experiment_steps)
+        .map((s, i) => `  ${i + 1}. ${s}`)
+        .join("\n");
+      if (state.lang === "en") {
+        return `Help me build a 1-hour minimal reproduction experiment in ~/workspace/paper-lab/experiments/ for "${p.title}" (arXiv:${p.id}${p.github_url ? `, ${p.github_url}` : ""}):\n- Start with a plain-language hypothesis, baseline vs. variant design, and clear success signal\n- Prefer running locally on Mac + LLM APIs (or create a Google Colab notebook if CUDA is needed)\n- Suggested experiment outline:\n${steps}`;
+      }
+      return `帮我在 ~/workspace/paper-lab/experiments/ 里为论文《${p.title}》(arXiv:${p.id}${p.github_url ? `, ${p.github_url}` : ""}) 搭一个 1 小时最小复现实验：\n- 先用大白话写清假设和对照组\n- 优先本机可跑（必要时生成 Colab Notebook）\n- 实验参考思路：\n${steps}`;
+    }
+
     function bindMainEvents() {
+      const t = ui();
       const main = document.getElementById("main-view");
       main.querySelectorAll("[data-star]").forEach((btn) => {
         btn.onclick = () => {
           const id = btn.dataset.star;
           if (state.stars.has(id)) {
             state.stars.delete(id);
-            showToast("已移出复现清单");
+            showToast(t.toastRemovedStar);
           } else {
             state.stars.add(id);
-            showToast("已加入「想复现」清单 ★");
+            showToast(t.toastAddedStar);
           }
           saveStars();
           render();
@@ -1302,10 +1579,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           const id = btn.dataset.copyPrompt;
           const p = allPapersFlat().find((x) => x.id === id);
           if (!p) return;
-          const prompt = `帮我在 ~/workspace/paper-lab/experiments/ 里为论文《${p.title}》(arXiv:${p.id}${p.github_url ? `, ${p.github_url}` : ""}) 搭一个 1 小时最小复现实验：\n- 先用大白话写清假设和对照组\n- 优先本机可跑（必要时生成 Colab Notebook）\n- 实验参考思路：\n${(p.experiment_steps || []).map((s, i) => `  ${i + 1}. ${s}`).join("\n")}`;
+          const prompt = buildReproPrompt(p);
           navigator.clipboard?.writeText(prompt).then(
-            () => showToast("已复制复现指令，可直接粘贴给 Agent！"),
-            () => showToast("复制失败，请手动复制链接")
+            () => showToast(t.toastCopiedPrompt),
+            () => showToast(t.toastCopyPromptFail)
           );
         };
       });
@@ -1323,17 +1600,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         exportBtn.onclick = () => {
           const items = allPapersFlat().filter((p) => state.stars.has(p.id));
           const md = items
-            .map((p, i) => `${i + 1}. **${p.title}** ([arXiv:${p.id}](${p.arxiv_url})${p.github_url ? `, [GitHub](${p.github_url})` : ""}) — ${p.headline}`)
+            .map((p, i) => `${i + 1}. **${p.title}** ([arXiv:${p.id}](${p.arxiv_url})${p.github_url ? `, [GitHub](${p.github_url})` : ""}) — ${loc(p.headline)}`)
             .join("\n");
           navigator.clipboard?.writeText(md).then(
-            () => showToast("已复制复现清单 Markdown！"),
-            () => showToast("复制失败")
+            () => showToast(t.toastCopiedMd),
+            () => showToast(t.toastCopyFail)
           );
         };
       }
     }
 
     function render() {
+      updateStaticChrome();
       updateCounts();
       renderSidebar();
       const main = document.getElementById("main-view");
@@ -1356,6 +1634,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         state.selectedDate = state.tab === "builders" && DATA.builders.length ? DATA.builders[0].date : "ALL";
         state.selectedTag = "ALL";
         render();
+      };
+    });
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const next = btn.dataset.lang;
+        if (next !== "zh" && next !== "en") return;
+        if (next === state.lang) return;
+        state.lang = next;
+        localStorage.setItem(STORAGE_LANG, next);
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set("lang", next);
+          window.history.replaceState({}, "", url.toString());
+        } catch {}
+        render();
+        showToast(ui().toastLangSwitched);
       };
     });
 

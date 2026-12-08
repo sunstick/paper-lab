@@ -1,86 +1,236 @@
 {
   "date": "2026-12-06",
-  "title": "AI Builders Digest — December 6, 2026",
-  "language": "en",
+  "title": {
+    "zh": "AI Builders 每日精选 — 2026-12-06",
+    "en": "AI Builders Digest — December 6, 2026"
+  },
+  "language": "bilingual",
   "generated_at": "2026-12-07T06:39:35Z",
   "tweets": [
     {
       "author": "Swyx",
-      "role": "AI Engineer, Latent Space",
-      "summary": "Pushes back on popular AI slogans like \"Software is solved,\" \"Taste is the bottleneck,\" and \"Try my skill, it changes everything,\" calling them fundamentally unserious. Ahead of his AI Engineer Sydney livestream talk, The Case for AI Systems Engineering, he argues that AI engineering needs to mature into a rigorous systems discipline the way ML engineering built real credibility over time.",
-      "urls": ["https://x.com/swyx/status/2129719320594812968"],
-      "tags": ["AI Engineering", "Systems"]
+      "role": {
+        "zh": "AI 工程师 · Latent Space",
+        "en": "AI Engineer, Latent Space"
+      },
+      "summary": {
+        "zh": "公开炮轰当下流行的各种 AI 浮夸口号——诸如「软件已经被彻底解决」「品味才是唯一瓶颈」「试试我这个 Skill，彻底改变一切」——直言这些论调根本不够严肃。在他即将于 AI Engineer Sydney 直播演讲《The Case for AI Systems Engineering》前夕，他主张 AI 工程必须像当年 ML 工程一样沉淀为一门严谨的系统工程学科，才能赢得真正的行业公信力。",
+        "en": "Pushes back on popular AI slogans like \"Software is solved,\" \"Taste is the bottleneck,\" and \"Try my skill, it changes everything,\" calling them fundamentally unserious. Ahead of his AI Engineer Sydney livestream talk, The Case for AI Systems Engineering, he argues that AI engineering needs to mature into a rigorous systems discipline the way ML engineering built real credibility over time."
+      },
+      "urls": [
+        "https://x.com/swyx/status/2129719320594812968"
+      ],
+      "tags": [
+        {
+          "zh": "AI 工程",
+          "en": "AI Engineering"
+        },
+        {
+          "zh": "系统架构",
+          "en": "Systems"
+        }
+      ]
     },
     {
       "author": "Peter Yang",
-      "role": "AI tutorials and interviews",
-      "summary": "Shared a striking answer from Spawn on whether spending $3M/month on tokens worries them: they track per-token ROI far more precisely than human labor, so they are actually more afraid of the opportunity cost of spending too little—such as shipping iOS too slowly or missing the first major superhuman AI game. Their core goal isn't cutting token spend, but figuring out how many dollars of tokens they can deploy productively.",
-      "urls": ["https://x.com/petergyang/status/2129742732054921540"],
-      "tags": ["Token Economics", "Product"]
+      "role": {
+        "zh": "AI 教程与访谈创作者",
+        "en": "AI tutorials and interviews"
+      },
+      "summary": {
+        "zh": "分享了 Spawn 团队一个令人震撼的回答：当被问到每月烧 300 万美元 Token 费用担不担心时，对方表示他们对每 Token 投入产出比（ROI）的追踪比算人力成本精确得多，因此他们真正怕的反而是「花得太少」带来的机会成本——比如 iOS 端上线慢半拍，或者错失第一款现象级超人 AI 游戏。核心目标不是省 Token，而是想清楚能把多少美元的 Token 高效花出去。",
+        "en": "Shared a striking answer from Spawn on whether spending $3M/month on tokens worries them: they track per-token ROI far more precisely than human labor, so they are actually more afraid of the opportunity cost of spending too little—such as shipping iOS too slowly or missing the first major superhuman AI game. Their core goal isn't cutting token spend, but figuring out how many dollars of tokens they can deploy productively."
+      },
+      "urls": [
+        "https://x.com/petergyang/status/2129742732054921540"
+      ],
+      "tags": [
+        {
+          "zh": "Token 经济学",
+          "en": "Token Economics"
+        },
+        {
+          "zh": "产品",
+          "en": "Product"
+        }
+      ]
     },
     {
       "author": "Amjad Masad",
-      "role": "Replit CEO",
-      "summary": "Publicly thanked the Anything team for what they built and for entrusting their users to Replit, welcoming the Anything community onto the Replit platform to continue building.",
-      "urls": ["https://x.com/amasad/status/2129772254515143085"],
-      "tags": ["Industry", "Coding Agents"]
+      "role": {
+        "zh": "Replit CEO",
+        "en": "Replit CEO"
+      },
+      "summary": {
+        "zh": "公开感谢 Anything 团队此前的产品探索，并感谢他们把用户托付给 Replit，欢迎整个 Anything 社区迁入 Replit 平台继续构建产品。",
+        "en": "Publicly thanked the Anything team for what they built and for entrusting their users to Replit, welcoming the Anything community onto the Replit platform to continue building."
+      },
+      "urls": [
+        "https://x.com/amasad/status/2129772254515143085"
+      ],
+      "tags": [
+        {
+          "zh": "行业动态",
+          "en": "Industry"
+        },
+        {
+          "zh": "编程 Agent",
+          "en": "Coding Agents"
+        }
+      ]
     },
     {
       "author": "Guillermo Rauch",
-      "role": "Vercel CEO",
-      "summary": "Calls \"local vs. remote agents\" a false dichotomy and argues for \"everywhere agents\" instead. He highlighted Vercel Board, designed to coordinate agents across local, cloud, and hybrid environments while staying harness- and model-agnostic (with BYO subscriptions), predicting there will never be a single winning agent, model, or factory. In a separate post, he added a contrarian societal prediction: superintelligent, asynchronous agents will create abundance and free up human time to return to larger families and loved ones.",
+      "role": {
+        "zh": "Vercel CEO",
+        "en": "Vercel CEO"
+      },
+      "summary": {
+        "zh": "认为「本地 Agent vs 远程 Agent」是个伪命题，真正方向是「无处不在的 Agent（Everywhere Agents）」。他重点介绍了 Vercel Board——一个用来跨本地、云端和混合环境协同调度 Agent 的面板，保持外壳和模型无关（支持自带订阅 BYO），并预言未来绝不会只剩某一个赢家 Agent、模型或工厂。另一条帖子里他还给出一个反共识社会预言：超智能异步 Agent 带来的极大丰裕，会把人类时间解放出来，让人重新回归大家庭与所爱之人。",
+        "en": "Calls \"local vs. remote agents\" a false dichotomy and argues for \"everywhere agents\" instead. He highlighted Vercel Board, designed to coordinate agents across local, cloud, and hybrid environments while staying harness- and model-agnostic (with BYO subscriptions), predicting there will never be a single winning agent, model, or factory. In a separate post, he added a contrarian societal prediction: superintelligent, asynchronous agents will create abundance and free up human time to return to larger families and loved ones."
+      },
       "urls": [
         "https://x.com/rauchg/status/2129681590657888542",
         "https://x.com/rauchg/status/2129643931940147708"
       ],
-      "tags": ["Agent Orchestration", "Product"]
+      "tags": [
+        {
+          "zh": "Agent 编排",
+          "en": "Agent Orchestration"
+        },
+        {
+          "zh": "产品",
+          "en": "Product"
+        }
+      ]
     },
     {
       "author": "Aaron Levie",
-      "role": "Box CEO",
-      "summary": "Sees a massive, recurring opportunity in the AI implementation layer. Most enterprises still treat AI as a chat tool for individual productivity rather than a system that rearchitects workflows and business outcomes—and because AI models evolve far faster than traditional software, organizations have to continuously revisit what previously failed and re-implement what already works, creating sustained demand for forward-deployed engineers and implementation firms.",
-      "urls": ["https://x.com/levie/status/2129770794431746428"],
-      "tags": ["Enterprise AI", "Workflows"]
+      "role": {
+        "zh": "Box CEO",
+        "en": "Box CEO"
+      },
+      "summary": {
+        "zh": "认为「AI 落地实施层」存在巨大且持续复利的机会。大多数企业至今仍把 AI 当作提升个人效率的聊天工具，而不是重构业务流程与经营结果的系统；再加上 AI 模型迭代速度远超传统软件，企业必须不断回头重做以前做不通的场景、并翻新已经跑通的方案，这将持续催生对前线部署工程师（Forward-Deployed Engineers）与实施服务商的旺盛需求。",
+        "en": "Sees a massive, recurring opportunity in the AI implementation layer. Most enterprises still treat AI as a chat tool for individual productivity rather than a system that rearchitects workflows and business outcomes—and because AI models evolve far faster than traditional software, organizations have to continuously revisit what previously failed and re-implement what already works, creating sustained demand for forward-deployed engineers and implementation firms."
+      },
+      "urls": [
+        "https://x.com/levie/status/2129770794431746428"
+      ],
+      "tags": [
+        {
+          "zh": "企业级 AI",
+          "en": "Enterprise AI"
+        },
+        {
+          "zh": "工作流",
+          "en": "Workflows"
+        }
+      ]
     },
     {
       "author": "Zara Zhang",
-      "role": "Builder",
-      "summary": "Argues that for personal video, AI generation still looks fake and avatars miss the point. What she actually wants is subtle AI enhancement—fixing bad hair days, lighting, and messy backgrounds while still looking genuinely like herself.",
-      "urls": ["https://x.com/zarazhangrui/status/2129636669037199598"],
-      "tags": ["Product", "Video"]
+      "role": {
+        "zh": "独立开发者 / Builder",
+        "en": "Builder"
+      },
+      "summary": {
+        "zh": "指出在个人视频场景里，全 AI 生成画面看起来依然很假，数字人分身也没抓住真实痛点。她真正想要的是「润物细无声的 AI 增强」——比如默默修掉乱发、糟糕光线和杂乱背景，同时让你看上去依然 100% 是真实的自己。",
+        "en": "Argues that for personal video, AI generation still looks fake and avatars miss the point. What she actually wants is subtle AI enhancement—fixing bad hair days, lighting, and messy backgrounds while still looking genuinely like herself."
+      },
+      "urls": [
+        "https://x.com/zarazhangrui/status/2129636669037199598"
+      ],
+      "tags": [
+        {
+          "zh": "产品",
+          "en": "Product"
+        },
+        {
+          "zh": "视频",
+          "en": "Video"
+        }
+      ]
     },
     {
       "author": "Nikunj Kothari",
-      "role": "FPV Ventures Partner",
-      "summary": "Says the antidote to AI anxiety is building consistently every day, describing the cycle top builders now expect: a new model drops with wild benchmarks, panic sets in, you actually build with it and discover all the real-world edges it still can't handle, and you keep shipping—while reassessing your ambition and roadmap every 3–6 months to stay ahead of the models. He also re-introduced Nock, a fully local tool where founders can drop a pitch deck or memo and have multiple models (Neon, Astra, and Fable) critique each other to produce human-like fundraising feedback.",
+      "role": {
+        "zh": "FPV Ventures 合伙人",
+        "en": "FPV Ventures Partner"
+      },
+      "summary": {
+        "zh": "认为化解 AI 焦虑的唯一解药就是每天动手做产品，并总结了顶尖 Builder 早已习以为常的循环：新模型带着夸张跑分发布 → 陷入短暂恐慌 → 亲自拿它写东西后立刻撞见一堆真实世界搞不定的边缘问题 → 淡定继续交付，同时每 3–6 个月重新校准一次野心和路线图以跑在模型前面。他还重新介绍了 Nock——一款纯本地工具，创始人把融资 Deck 或备忘录拖进去，就能让多个模型（Neon、Astra、Fable）互相挑刺辩论，给出接近真人投资人的反馈。",
+        "en": "Says the antidote to AI anxiety is building consistently every day, describing the cycle top builders now expect: a new model drops with wild benchmarks, panic sets in, you actually build with it and discover all the real-world edges it still can't handle, and you keep shipping—while reassessing your ambition and roadmap every 3–6 months to stay ahead of the models. He also re-introduced Nock, a fully local tool where founders can drop a pitch deck or memo and have multiple models (Neon, Astra, and Fable) critique each other to produce human-like fundraising feedback."
+      },
       "urls": [
         "https://x.com/nikunj/status/2129637345133732263",
         "https://x.com/nikunj/status/2129725398141542786"
       ],
-      "tags": ["Builders", "Tools"]
+      "tags": [
+        {
+          "zh": "Builders 思考",
+          "en": "Builders"
+        },
+        {
+          "zh": "工具",
+          "en": "Tools"
+        }
+      ]
     },
     {
       "author": "Sam Altman",
-      "role": "OpenAI",
-      "summary": "Suggests that ChatGPT Plus subscribers who ask their \"dot\" to hunt for savings—canceling unused subscriptions, finding eligible refunds, and negotiating lower rates—have a good chance of saving more money than the subscription itself costs.",
-      "urls": ["https://x.com/sama/status/2129644484980085159"],
-      "tags": ["Consumer AI", "Agents"]
+      "role": {
+        "zh": "OpenAI",
+        "en": "OpenAI"
+      },
+      "summary": {
+        "zh": "建议 ChatGPT Plus 订阅用户让自己的「dot」主动去帮忙省钱——比如取消长期不用的订阅、挖掘符合条件的退款、去跟商家砍价谈更低费率——很有可能光靠这些省下来的钱就超过订阅费本身。",
+        "en": "Suggests that ChatGPT Plus subscribers who ask their \"dot\" to hunt for savings—canceling unused subscriptions, finding eligible refunds, and negotiating lower rates—have a good chance of saving more money than the subscription itself costs."
+      },
+      "urls": [
+        "https://x.com/sama/status/2129644484980085159"
+      ],
+      "tags": [
+        {
+          "zh": "消费级 AI",
+          "en": "Consumer AI"
+        },
+        {
+          "zh": "Agent",
+          "en": "Agents"
+        }
+      ]
     }
   ],
   "blogs": [],
   "podcasts": [
     {
       "show": "Latent Space",
-      "title": "NeurIPS 2026 Preview: alphaXiv’s Top 100 Papers of 2026",
+      "title": {
+        "zh": "NeurIPS 2026 前瞻：alphaXiv 盘点 2026 年度百大论文",
+        "en": "NeurIPS 2026 Preview: alphaXiv’s Top 100 Papers of 2026"
+      },
       "url": "https://www.youtube.com/watch?v=w-qJVSKI0zk",
-      "takeaway": "With arXiv hitting 40,000 papers in a single month and frontier labs pricing universities out of benchmark racing, the most influential AI research of 2026 has shifted toward low-compute paradigm shifts, architectural specialization, and overdue reality checks on overhyped techniques.",
-      "paragraphs": [
-        "Tracking readership and researcher feedback across their platform, alphaXiv co-founders Rehan and Daniel alongside engineering lead Lino have a rare bird's-eye view of what actually matters inside an exponential flood of AI papers. Their synthesis points to four sharp shifts that practitioners should internalize heading into 2027.",
-        "First, academia's leverage is now conceptual, not compute-heavy. Universities cannot out-train frontier labs on post-training benchmarks, so viral breakthroughs like Recursive Language Models (RLMs)—which treat context windows as an external variable and recursively spawn sub-agents to scale test-time compute—succeed on almost zero compute and have already influenced production harnesses like Claude Code and Prime Agent.",
-        "Second, two hyped areas just got sobering reality checks. On-policy self-distillation was marketed as a continual-learning data flywheel, yet chaining it across tasks still runs headlong into catastrophic forgetting, and distilling from a teacher that already sees the answer teaches models to take reasoning shortcuts instead of genuinely backtracking. Interpretability faced an even sharper gut punch from the Dead Salmon paper: named after the famous prank where an MRI scan found \"emotions\" in a dead fish, researchers ran sparse autoencoders on a randomly initialized BERT model that had learned nothing—and still extracted above-random \"interpretable\" features.",
-        "Third, architecture diversity and pre-training are back. Because AI coding agents can now write custom inference engines, teams are no longer locked into a single transformer shape. Looped transformers (re-running the same layers multiple times) trade raw perplexity for stronger reasoning and smaller memory footprints, while diffusion is sneaking into language models not as a full replacement, but as fast speculative-decoding drafters (dFlash, dSpark).",
-        "Finally, agents have crossed a threshold on low-level systems and autonomous research. As Rehan puts it: \"Agents can really write great kernels. That was not the case last year.\" From cross-hardware kernel generation (HawkEye) to auto-research pipelines yielding 5–10% encoding speedups on JPEG XL, verifiable engineering optimization is quickly becoming AI's cleanest real-world win."
-      ]
+      "takeaway": {
+        "zh": "在 arXiv 单月发文量冲破 4 万篇、前沿大厂把高校彻底挤出算力刷榜竞赛的背景下，2026 年最具影响力的 AI 研究已经转向低算力范式创新、底层架构分化，以及对过热概念迟来的「现实检验」。",
+        "en": "With arXiv hitting 40,000 papers in a single month and frontier labs pricing universities out of benchmark racing, the most influential AI research of 2026 has shifted toward low-compute paradigm shifts, architectural specialization, and overdue reality checks on overhyped techniques."
+      },
+      "paragraphs": {
+        "zh": [
+          "通过长期追踪全站阅读热度与研究者讨论，alphaXiv 联合创始人 Rehan、Daniel 以及工程负责人 Lino 拥有罕见的上帝视角，能在指数级暴涨的论文洪流里看清什么真正重要。他们的年度复盘指向了迈入 2027 年前从业者最该吃透的四个剧烈转向。",
+          "第一，学术界的杠杆现在是「概念范式」，而非堆算力。高校不可能在后训练刷榜上拼过前沿实验室，因此像递归语言模型（RLMs）这样把上下文窗口当作外部变量、递归派生子 Agent 扩展测试时算力的爆款突破，几乎不需要大算力就火遍全网，并已直接影响了 Claude Code 和 Prime Agent 等生产级外壳。",
+          "第二，两个被吹爆的方向刚刚遭遇清醒的现实泼冷水。在线自蒸馏（On-policy Self-Distillation）曾被包装成持续学习的数据飞轮，但跨任务串联后依然一头撞上灾难性遗忘，而且让见过标准答案的老师去蒸馏学生，反而教会了模型走捷径而非真正学会回溯反思。可解释性领域受到的暴击更狠——著名的「死三文鱼（Dead Salmon）」论文借用当年给死鱼做核磁共振也能扫出「情绪」的经典实验，把稀疏自编码器（SAE）跑在一个完全随机初始化、什么都没学过的 BERT 上，结果照样提取出了高于随机水平的「可解释特征」。",
+          "第三，架构多样性与预训练正在强势回归。因为 AI 编程 Agent 现在能自己写出定制化的高效推理引擎，团队不再被锁死在单一标准 Transformer 形态里。循环 Transformer（Looped Transformers，反复多遍执行同一组层）用略高的困惑度换来了更强推理与更小显存占用；而扩散模型也正在悄悄渗入语言模型——不是全面取代自回归，而是充当极速投机解码草稿器（dFlash、dSpark）。",
+          "最后，Agent 在底层系统与自主科研上跨过了一道质变门槛。正如 Rehan 所说：「Agent 现在真的能写出非常出色的底层算子（Kernel），去年这根本不可能。」从跨硬件算子自动生成（HawkEye），到自动科研流水线把 JPEG XL 编码速度实打实再推高 5–10%，可自动验证的工程性能优化正迅速成为 AI 在现实世界最干净利落的胜果。"
+        ],
+        "en": [
+          "Tracking readership and researcher feedback across their platform, alphaXiv co-founders Rehan and Daniel alongside engineering lead Lino have a rare bird's-eye view of what actually matters inside an exponential flood of AI papers. Their synthesis points to four sharp shifts that practitioners should internalize heading into 2027.",
+          "First, academia's leverage is now conceptual, not compute-heavy. Universities cannot out-train frontier labs on post-training benchmarks, so viral breakthroughs like Recursive Language Models (RLMs)—which treat context windows as an external variable and recursively spawn sub-agents to scale test-time compute—succeed on almost zero compute and have already influenced production harnesses like Claude Code and Prime Agent.",
+          "Second, two hyped areas just got sobering reality checks. On-policy self-distillation was marketed as a continual-learning data flywheel, yet chaining it across tasks still runs headlong into catastrophic forgetting, and distilling from a teacher that already sees the answer teaches models to take reasoning shortcuts instead of genuinely backtracking. Interpretability faced an even sharper gut punch from the Dead Salmon paper: named after the famous prank where an MRI scan found \"emotions\" in a dead fish, researchers ran sparse autoencoders on a randomly initialized BERT model that had learned nothing—and still extracted above-random \"interpretable\" features.",
+          "Third, architecture diversity and pre-training are back. Because AI coding agents can now write custom inference engines, teams are no longer locked into a single transformer shape. Looped transformers (re-running the same layers multiple times) trade raw perplexity for stronger reasoning and smaller memory footprints, while diffusion is sneaking into language models not as a full replacement, but as fast speculative-decoding drafters (dFlash, dSpark).",
+          "Finally, agents have crossed a threshold on low-level systems and autonomous research. As Rehan puts it: \"Agents can really write great kernels. That was not the case last year.\" From cross-hardware kernel generation (HawkEye) to auto-research pipelines yielding 5–10% encoding speedups on JPEG XL, verifiable engineering optimization is quickly becoming AI's cleanest real-world win."
+        ]
+      }
     }
   ]
 }
