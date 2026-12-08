@@ -24,6 +24,7 @@ All `paper-lab-scout` experiment cards and `follow-builders` digests are archive
 
 ## Directory Structure
 
+- `skills/paper-lab-scout/`: the custom `paper-lab-scout` Agent Skill (symlinked to `~/.agents/skills/paper-lab-scout`)
 - `data/papers/YYYY-MM-DD.json`: archived `paper-lab-scout` experiment cards
 - `data/builders/YYYY-MM-DD.json`: archived `follow-builders` digests (X + podcasts + blogs)
 - `scripts/build_site.py`: zero-dependency static HTML generator
