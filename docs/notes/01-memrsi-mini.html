@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>让 AI 自己读错题、改记忆规则，到底靠谱吗？— MemRSI 本机迷你复现</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --surface-soft: #f2f0ea;
+      --surface-code: #171a21;
+      --border: #e5e2d9;
+      --border-strong: #d4cfc3;
+      --text-primary: #191919;
+      --text-secondary: #57534e;
+      --text-muted: #78716c;
+      --grid-line: #ece9e1;
+      --callout-bg: #fbf8f1;
+      --callout-border: #d97706;
+      --shadow: 0 1px 3px rgba(25, 25, 25, 0.05), 0 4px 16px rgba(25, 25, 25, 0.03);
+      --radius: 14px;
+      --radius-sm: 9px;
+
+      /* Validated dataviz categorical palette (light, surface #ffffff) */
+      --series-1: #257de0; /* blue */
+      --series-2: #f47230; /* orange */
+      --series-3: #00b894; /* aqua */
+
+      /* Status palette (reserved, paired with icons + labels) */
+      --status-good: #0aac23;
+      --status-good-bg: #eaf9ec;
+      --status-good-ink: #0f6b1e;
+      --status-warn: #fbb315;
+      --status-warn-bg: #fef7e0;
+      --status-warn-ink: #8a5a00;
+      --status-bad: #dc3c3d;
+      --status-bad-bg: #fdecec;
+      --status-bad-ink: #a12021;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:where(:not([data-theme="light"])) {
+        color-scheme: dark;
+        --bg: #0f1115;
+        --surface: #171a21;
+        --surface-soft: #1f242f;
+        --surface-code: #0c0e12;
+        --border: #282e3b;
+        --border-strong: #3a4254;
+        --text-primary: #efefef;
+        --text-secondary: #b4b9c4;
+        --text-muted: #8b92a1;
+        --grid-line: #242936;
+        --callout-bg: #1e1b14;
+        --callout-border: #f59e0b;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+
+        /* Validated dataviz categorical palette (dark, surface #171a21) */
+        --series-1: #338ced;
+        --series-2: #e76624;
+        --series-3: #00a888;
+
+        --status-good-bg: #132a18;
+        --status-good-ink: #6ee787;
+        --status-warn-bg: #2c2310;
+        --status-warn-ink: #fcd34d;
+        --status-bad-bg: #2f1517;
+        --status-bad-ink: #fca5a5;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-soft: #1f242f;
+      --surface-code: #0c0e12;
+      --border: #282e3b;
+      --border-strong: #3a4254;
+      --text-primary: #efefef;
+      --text-secondary: #b4b9c4;
+      --text-muted: #8b92a1;
+      --grid-line: #242936;
+      --callout-bg: #1e1b14;
+      --callout-border: #f59e0b;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+
+      --series-1: #338ced;
+      --series-2: #e76624;
+      --series-3: #00a888;
+
+      --status-good-bg: #132a18;
+      --status-good-ink: #6ee787;
+      --status-warn-bg: #2c2310;
+      --status-warn-ink: #fcd34d;
+      --status-bad-bg: #2f1517;
+      --status-bad-ink: #fca5a5;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.78;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Progress bar */
+    .progress-track {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: transparent;
+      z-index: 100;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--series-1);
+      transition: width 0.08s linear;
+    }
+
+    /* Sticky Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
+    }
+    .brand-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--series-1);
+      display: inline-block;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      overflow-x: auto;
+    }
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .theme-btn:hover { border-color: var(--border-strong); }
+
+    /* Layout */
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 40px 24px 96px;
+    }
+
+    /* Hero */
+    .hero {
+      margin-bottom: 36px;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .pill a {
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+    .pill a:hover { text-decoration: underline; }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(28px, 4vw, 38px);
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+    }
+    .subtitle {
+      margin: 0 0 26px;
+      font-size: 17px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* Stat tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+    }
+    .kpi-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .kpi-swatch {
+      width: 8px; height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Typography */
+    section {
+      margin-top: 48px;
+    }
+    h2 {
+      font-size: 23px;
+      line-height: 1.35;
+      margin: 0 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: -0.01em;
+    }
+    h3 {
+      font-size: 18px;
+      margin: 26px 0 10px;
+      line-height: 1.4;
+    }
+    p { margin: 0 0 15px; color: var(--text-primary); }
+    ul, ol { margin: 0 0 18px; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+    strong { font-weight: 700; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
+      color: var(--text-primary);
+    }
+
+    /* Callouts */
+    .callout {
+      background: var(--callout-bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--callout-border);
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin: 20px 0;
+    }
+    .callout-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+    .callout p:last-child { margin-bottom: 0; }
+
+    /* Cards & Charts */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin: 22px 0;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-primary);
+    }
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 3px 0 0;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .seg-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--text-primary);
+      color: var(--surface);
+      border-color: var(--text-primary);
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin: 6px 0 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .legend-swatch.bar {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+    }
+    .legend-swatch.dashed {
+      height: 0;
+      border-top: 2px dashed var(--series-2);
+      background: transparent;
+    }
+
+    /* SVG chart container & tooltip */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .chart-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      max-width: 280px;
+      z-index: 20;
+    }
+    .tooltip.visible { opacity: 1; }
+    .tooltip-head {
+      font-weight: 700;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .tooltip-note {
+      margin-top: 6px;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-soft);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Status badges (icon + label, never color alone) */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-good { background: var(--status-good-bg); color: var(--status-good-ink); }
+    .badge-warn { background: var(--status-warn-bg); color: var(--status-warn-ink); }
+    .badge-bad  { background: var(--status-bad-bg);  color: var(--status-bad-ink); }
+
+    /* Architecture diagram */
+    .arch-grid {
+      display: grid;
+      gap: 14px;
+    }
+    .arch-layer {
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      background: var(--surface-soft);
+    }
+    .arch-layer.outer {
+      border-style: dashed;
+    }
+    .arch-layer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .arch-layer-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .arch-layer-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .arch-nodes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 680px) {
+      .arch-nodes { grid-template-columns: 1fr; }
+    }
+    .arch-node {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .arch-node-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .arch-node-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .arch-bridge {
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 2px 0;
+    }
+
+    /* Memory Inspector */
+    .mem-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .mem-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 13px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .mem-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text-muted);
+    }
+    .mem-tag {
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+    .mem-issue {
+      border-left: 3px solid var(--status-bad);
+    }
+    .mem-clean {
+      border-left: 3px solid var(--series-1);
+    }
+    .mem-hist {
+      border-left: 3px solid var(--series-3);
+    }
+
+    /* Rule cards */
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 18px 0;
+    }
+    @media (max-width: 720px) {
+      .rule-grid { grid-template-columns: 1fr; }
+    }
+    .rule-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .rule-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .rule-card h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      line-height: 1.35;
+    }
+    .rule-card p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* Code block */
+    .code-block {
+      position: relative;
+      background: var(--surface-code);
+      color: #e5e7eb;
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      margin: 16px 0;
+    }
+    .code-block .comment { color: #8b949e; }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e5e7eb;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+    /* Takeaway cards */
+    .takeaway-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .takeaway {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+    }
+    .takeaway-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .takeaway p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .hidden { display: none !important; }
+    footer {
+      margin-top: 64px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a href="../index.html?tab=notes" style="color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:8px;" title="返回 Paper Lab 首页">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>← Paper Lab · Experiment Notes</span>
+        </a>
+      </div>
+      <nav class="nav-links" aria-label="章节导航">
+        <a href="#intro">30秒看懂</a>
+        <a href="#arch">里外两层</a>
+        <a href="#optimizer">怎么改规则</a>
+        <a href="#pitfall">伪满分踩坑</a>
+        <a href="#topk">Top-2 实测</a>
+        <a href="#inspector">前后对比</a>
+        <a href="#anthropic">对比 Dreaming</a>
+        <a href="#limits">局限与反思</a>
+      </nav>
+      <button class="theme-btn" id="themeToggle" type="button" aria-label="切换明暗主题">🌙 深色</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero" style="margin-top: 0;">
+      <div class="meta-row">
+        <span class="pill">论文复现 · <a href="https://arxiv.org/abs/2611.36706" target="_blank" rel="noopener">MemRSI (arXiv:2611.36706)</a></span>
+        <span class="pill">纯 Python + LLM API</span>
+        <span class="pill">本机 1 小时迷你实验</span>
+        <span class="pill">2026-12-08</span>
+      </div>
+      <h1>让 AI 自己读错题、改记忆规则，到底靠谱吗？</h1>
+      <p class="subtitle">
+        <strong>MemRSI 本机 1 小时复现与踩坑实录：</strong>平时我们调 AI 记忆，全靠人肉翻日志改 Prompt。Meta 的 MemRSI 论文说，可以让 AI 自己读错题、自动改规则，涨分就留、跌分回滚。我在本机搭了个极简版实测：加了检索限制后，确实在 3 轮内从 <strong>11/20 涨到 20/20</strong>，但也踩出了“开卷伪满分”“轻度应试过拟合”等一堆真实问题。这篇笔记尽量不用黑话，把<strong>它怎么跑通、以及它没证明什么</strong>都摊开讲清楚。
+      </p>
+
+      <div class="kpi-grid">
+        <div class="kpi-tile">
+          <div class="kpi-label"><span class="kpi-swatch" style="background: var(--series-1);"></span>Top-2 实测得分</div>
+          <div class="kpi-value">11 → 20</div>
+          <div class="kpi-sub">固定 20 题（55% → 100%）</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-label"><span class="kpi-swatch" style="background: var(--series-3);"></span>History 历史表</div>
+          <div class="kpi-value">0 → 10</div>
+          <div class="kpi-sub">开始记录新旧变更轨迹</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-label"><span class="kpi-swatch" style="background: var(--series-2);"></span>State 当前表</div>
+          <div class="kpi-value">36 → 22</div>
+          <div class="kpi-sub">重复/过时条目减少 38.9%</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="kpi-label"><span class="kpi-swatch" style="background: var(--text-muted);"></span>本机 API 消耗</div>
+          <div class="kpi-value">~126K</div>
+          <div class="kpi-sub">tokens（仅 3 轮，无盲测集）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1 -->
+    <section id="intro">
+      <h2>1. 30 秒大白话：这篇论文在解决什么问题？</h2>
+      <p>
+        假设你给 AI 装了一个“长期记忆本”，让它记住你的生活变化：
+      </p>
+      <ul>
+        <li>1 月你说：“我住杭州，喝燕麦拿铁，对花生严重过敏。”</li>
+        <li>3 月你说：“项目延期，去京都赏樱取消了。”</li>
+        <li>6 月你说：“体检糖高改喝无糖美式，搬去上海上班了。”</li>
+      </ul>
+      <p>
+        如果 AI 只会往本子上<strong>不断往后抄新句子（只增不改）</strong>，很快本子上就会同时写着“住杭州”和“住上海”、“喝拿铁”和“喝美式”、“要去京都”和“取消京都”。等你问它“我现在喝什么咖啡”，或者翻本子只能扫前两行时，它就会答串。
+      </p>
+      <p>
+        所以 MemRSI 论文把记忆本拆成了<strong>三张表</strong>（你可以理解成数据库，或者三个文件夹）：
+      </p>
+      <ul>
+        <li><strong>State（当前表）</strong>：只记“现在还成立的事”（比如现在住上海、喝无糖美式）。</li>
+        <li><strong>History（历史表）</strong>：专门记“什么时候把什么改了/删了”（比如 4 月 20 日从燕麦拿铁改成无糖美式）。</li>
+        <li><strong>Records（流水账）</strong>：每段原始对话存个底，方便出事时查账。</li>
+      </ul>
+      <p>
+        每聊完一段，记忆管家只能做 4 种操作：<code>ADD</code>（新增）、<code>UPDATE</code>（修改并把旧值移进历史表）、<code>DELETE</code>（删除并记下原因）、<code>NOOP</code>（纯闲聊直接跳过）。
+      </p>
+      <p>
+        但问题来了：<strong>怎么让 AI 学会用好这 4 个操作？</strong> 以前靠工程师盯着报错日志手动改规则、改训练代码，常常“修好这头、改坏那头”。MemRSI 的核心想法很直接：<strong>把“看错题 → 改规则 → 重新考试 → 涨分才留、没涨分退回上一版”这件事也交给 AI 自动循环</strong>（论文管这叫 Recursive Self-Improvement，简称 <strong>RSI</strong>，递归自我改进）。
+      </p>
+      <p>
+        先给个现实锚点，避免把期望拉太高：<strong>原论文用 H200 集群重训 9B 模型，真实跑了 13 轮，其中 8 轮都改崩了被退回，只留下了 4 轮，最终在 426 道题上把分数从 <code>85.39</code> 提到了 <code>88.03</code>（+2.64 分）。</strong>真实世界里的自我进化一点都不魔法，试错率其实很高。
+      </p>
+    </section>
+
+    <!-- Section 2 -->
+    <section id="arch">
+      <h2>2. 先分清“里外两层”：谁在干活，谁在改规则？</h2>
+      <p>
+        很多人第一次听 MemRSI 会搞混，以为它是一个聊天机器人。其实它有<strong>里、外两层</strong>——打个比方，<strong>内层是参加考试的学生，外层是帮学生改错题本的教练</strong>：
+      </p>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">图 1 · 本机迷你版的里外两层结构</h3>
+            <p class="card-subtitle">外层负责“复盘错题、改规则、卡住退步”；内层负责“老实按当前规则记笔记、再闭卷考试”</p>
+          </div>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-layer outer">
+            <div class="arch-layer-head">
+              <span class="arch-layer-title">外层 · 自动教练（MemRSI 离线进化循环）</span>
+              <span class="arch-layer-tag">触发时机：每考完一整套 20 题后跑 1 轮</span>
+            </div>
+            <div class="arch-nodes">
+              <div class="arch-node">
+                <div class="arch-node-title"><span class="kpi-swatch" style="background: var(--series-1);"></span>① 考务员（Evaluator）</div>
+                <div class="arch-node-desc">把 10 段对话 + 20 题跑完，整理出每道错题的“实际答了啥、漏了啥词、答题时只看到了哪 2 条记忆”。</div>
+              </div>
+              <div class="arch-node">
+                <div class="arch-node-title"><span class="kpi-swatch" style="background: var(--series-2);"></span>② 教练（LLM Proposer）</div>
+                <div class="arch-node-desc">看错题本和报错日志，猜错因，每轮只允许提 <strong>1 个聚焦修改</strong>（改 <code>MemoryPolicy</code> 里的开关或规则）。</div>
+              </div>
+              <div class="arch-node">
+                <div class="arch-node-title"><span class="kpi-swatch" style="background: var(--series-3);"></span>③ 防倒退卡扣（Ratchet 棘轮）</div>
+                <div class="arch-node-desc">新版重考一遍：只有<strong>分数严格大于历史最高分</strong>才留下；持平或跌分立刻丢弃，退回旧版。</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="arch-bridge">▼ 每轮都清空记忆库从头重跑，防止上一轮的脏数据干扰 ▼</div>
+
+          <div class="arch-layer">
+            <div class="arch-layer-head">
+              <span class="arch-layer-title">内层 · 记忆管家（真正干活的 Agent 运行时）</span>
+              <span class="arch-layer-tag">写记忆：每聊完 1 段触发 · 读记忆：每问 1 题触发</span>
+            </div>
+            <div class="arch-nodes">
+              <div class="arch-node">
+                <div class="arch-node-title"><span class="kpi-swatch" style="background: var(--series-1);"></span>记笔记员（Memory Manager）</div>
+                <div class="arch-node-desc"><strong>唯一被修改的角色</strong>。看一段新对话和当前 <code>State</code>，按规则输出 <code>ADD / UPDATE / DELETE / NOOP</code>。</div>
+              </div>
+              <div class="arch-node">
+                <div class="arch-node-title"><span class="kpi-swatch" style="background: var(--series-3);"></span>死板的审核员 + 三张表</div>
+                <div class="arch-node-desc">纯 Python 写死：格式错、删不存在的 ID、同批既改又删直接整批拒收；通过才写入 State / History / Records。</div>
+              </div>
+              <div class="arch-node">
+                <div class="arch-node-title"><span class="kpi-swatch" style="background: var(--text-muted);"></span>冻结的检索员 + 答题员</div>
+                <div class="arch-node-desc"><strong>全程锁死不准改</strong>：BM25 每次只挑最相关的 K 条给答题员，再用写死的关键词规则判对错。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p>
+        为什么要把“检索员、答题员、打分规则”全部锁死？道理很朴素：<strong>控制变量</strong>。如果答题员自己变聪明了，你根本分不清分数上涨是因为记忆写得好，还是因为答题员会蒙题。
+      </p>
+    </section>
+
+    <!-- Section 3 -->
+    <section id="optimizer">
+      <h2>3. 怎么让 AI 自己改规则？它不算梯度，靠什么找方向？</h2>
+      <p>
+        做过模型训练的同学常问：<em>“平时训练靠梯度下降（SGD / Adam）更新权重；这种改 Prompt / 改规则的循环，到底靠什么决定下一步怎么改？是不是在瞎蒙？”</em>
+      </p>
+      <p>
+        其实可以把它理解成<strong>“用自然语言代替数学求导的优化器（Optimizer）”</strong>。区别就在反馈信号够不够细：
+      </p>
+      <ul>
+        <li>如果考完只跟教练说“你考了 55 分，改改吧”——那确实只能瞎蒙。</li>
+        <li>但如果把<strong>错题本、标准答案、答题时翻到的那 2 条笔记（<code>reader_saw</code>）、以及数据库报错日志（<code>tx_logs</code>）</strong>全部摊开给它看，大模型就能顺着线索反推出错因，这相当于给它指明了修改方向。</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>传统模型训练（SGD / Adam）</th>
+              <th>本实验的 RSI 外层循环</th>
+              <th>大白话解释</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>待优化参数 θ</strong></td>
+              <td><code>MemoryPolicy</code>（开关 + 文字规则）</td>
+              <td>记忆管家手里那份“记笔记守则”</td>
+            </tr>
+            <tr>
+              <td><strong>Loss + 反向传播梯度</strong></td>
+              <td>错题明细 + <code>reader_saw</code> + <code>tx_logs</code> + LLM 诊断</td>
+              <td>摊开错题本和草稿纸，分析到底哪一步记错了</td>
+            </tr>
+            <tr>
+              <td><strong>参数更新一步</strong></td>
+              <td>每轮只打 1 个聚焦补丁（<code>apply_patch</code>）</td>
+              <td>一次只改一个点，方便知道到底哪个改动起了作用</td>
+            </tr>
+            <tr>
+              <td><strong>防发散保护</strong></td>
+              <td>严格棘轮（<code>cand &gt; best</code> 才留）+ 失败记录</td>
+              <td>像棘轮扳手一样“只进不退”；改崩了就退回，并记下别再踩同一个坑</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">实话实说：本机版和原论文差在哪？</div>
+        <p>
+          <strong>原论文（H200 集群）</strong>里，AI 提案器改的是<strong>强化学习训练器的 Python 源码</strong>（怎么给每条记忆操作分配赏罚分），改完后真去重训 9B 模型的权重；<strong>我们这版（本机 Mac）</strong>不动模型权重，只让提案器改结构化配置文件 <code>MemoryPolicy</code>。外层“错题诊断 → 提补丁 → 重考 → 棘轮”的骨架一样，但任务难度比改训练源码低得多。
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 4 -->
+    <section id="pitfall">
+      <h2>4. 第一次实跑就踩坑：为什么一团糟的记忆本也能考 20/20？</h2>
+      <p>
+        我先手写了一套小测试集：主角“林溪”在 10 个月里的 <strong>10 段中文对话</strong>（换工作、搬家、换咖啡、取消旅游、换外语、养柯基、花生过敏、天气闲聊）和 <strong>20 道固定回忆题</strong>（分 5 类：当前状态、历史变更、具体时间、已取消计划、长期不变细节，各 4 题）。
+      </p>
+      <p>
+        第一次接上真实 LLM（通过企业兼容网关调用 <code>aws_claude_opus_5.5</code>，后台实际路由以网关为准）跑实验时，我图省事，<strong>把整个 <code>State</code> 表的所有条目一口气全贴给了答题员</strong>。结果跑出了一个很讽刺的现象：
+      </p>
+      <ul>
+        <li>
+          <strong>正面观察（报错日志真的有用）</strong>：初始 <code>E0</code> 考了 <code>18/20</code>，只错 2 题（答不出搬家前住杭州西湖区、答不出狗是柯基犬）。提案器没看过第 1 段对话原文，只看到校验器的一行报错（<code>S01: action[2] 的 event_time 为空</code>），就猜出这两条信息都在被整批拒收的 <code>S01</code> 里；补上一条“时间字段不能为空”的规则后，<code>E1</code> 一轮就考了 <strong><code>20/20</code></strong>。
+        </li>
+        <li>
+          <strong>反面踩坑（这是个“开卷 1 页纸”的伪满分）</strong>：打开 <code>E1</code> 的记忆本一看，里面其实是团垃圾堆——<code>State</code> 里塞了 <strong>39 条</strong>记录，杭州和上海并存、拿铁和美式并存、取消的京都行程没删、连刮台风和吐槽电影的废话全在，<strong><code>History</code> 历史表完全是空的（0 条）</strong>！
+        </li>
+      </ul>
+      <p>
+        为什么记成这样还能考满分？因为 39 句话加起来不到 1500 字，全塞进大模型上下文里，<strong>就像开卷考但整本教材只有 1 页纸</strong>——强模型扫一眼每条自带的日期戳，自己就能拼出正确答案，完全不需要把笔记整理干净。
+      </p>
+    </section>
+
+    <!-- Section 5 -->
+    <section id="topk">
+      <h2>5. 加上 Top-2 检索限制后：记不清就真会丢分了</h2>
+      <p>
+        真实场景里，用户聊半年会攒几千条记忆，不可能全塞进上下文，只能靠搜索每次挑最相关的几条出来看（原论文也是用冻结的检索模型取 Top-K）。
+      </p>
+      <p>
+        于是我只加了一个很朴素的限制：<strong>用纯 Python 写死一个 BM25 关键词检索器（<code>--top-k 2</code>）</strong>——每答一题，只准把最相关的 <strong>2 条</strong>笔记递给答题员，其余全部遮住，并且去掉免费的“写入时间”提示、不偏袒新记录。
+      </p>
+      <p>
+        遮住全库后，水分立刻挤干了：同样的初始规则 <code>E0</code>，分数从 <code>18/20</code> 直接掉到 <strong><code>11/20 (55%)</code></strong>——因为旧的“住杭州”“喝拿铁”“学西语”把新记录挤出了前 2 名。接下来再跑 3 轮进化，分数才一步步走到了 <strong><code>11 → 15 → 17 → 20</code></strong>。
+      </p>
+
+      <!-- Chart 1: Evolution Trajectory -->
+      <div class="card" id="chart1Card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">图 2 · 各轮得分曲线（固定 20 题，0–20 分）</h3>
+            <p class="card-subtitle" id="chart1Sub">鼠标悬停看每轮改动；可切换查看“真实 LLM 实测”与“离线 Mock 棘轮回滚演示”</p>
+          </div>
+          <div class="controls">
+            <button class="seg-btn active" type="button" data-chart1-mode="live">真实 LLM 实测</button>
+            <button class="seg-btn" type="button" data-chart1-mode="mock">离线 Mock 棘轮演示</button>
+            <button class="seg-btn" type="button" id="toggleTable1">数据表</button>
+          </div>
+        </div>
+        <div class="legend" id="chart1Legend"></div>
+        <div class="chart-wrap" id="chart1Wrap">
+          <svg id="chart1Svg" viewBox="0 0 760 285" role="img" aria-label="MemRSI 各代进化得分折线图"></svg>
+          <div class="tooltip" id="chart1Tip"></div>
+        </div>
+        <div class="table-wrap hidden" id="chart1Table"></div>
+      </div>
+
+      <!-- Chart 2: State vs History Structure -->
+      <div class="card" id="chart2Card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">图 3 · Top-2 实测中 State（当前表）与 History（历史表）的条目数变化</h3>
+            <p class="card-subtitle">打开更新/删除机制后，当前表从 36 条降到 22 条，历史表从 0 条增长到 10 条</p>
+          </div>
+          <div class="controls">
+            <button class="seg-btn" type="button" id="toggleTable2">数据表</button>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-swatch bar" style="background: var(--series-1);"></span>State（当前表）</span>
+          <span class="legend-item"><span class="legend-swatch bar" style="background: var(--series-3);"></span>History（历史表）</span>
+        </div>
+        <div class="chart-wrap" id="chart2Wrap">
+          <svg id="chart2Svg" viewBox="0 0 760 265" role="img" aria-label="E0 到 E3 的 State 与 History 条目数分组柱状图"></svg>
+          <div class="tooltip" id="chart2Tip"></div>
+        </div>
+        <div class="table-wrap hidden" id="chart2Table">
+          <table>
+            <thead>
+              <tr><th>版本</th><th class="num">State 条目</th><th class="num">History 条目</th><th class="num">事务通过</th><th class="num">20 题得分</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>E0（初始基线）</td><td class="num">36</td><td class="num">0</td><td class="num">10/10</td><td class="num">11/20 (55%)</td></tr>
+              <tr><td>E1（开启 UPDATE + History）</td><td class="num">20</td><td class="num">10</td><td class="num">10/10</td><td class="num">15/20 (75%)</td></tr>
+              <tr><td>E2（绝对日期 + 继承日期区间）</td><td class="num">23</td><td class="num">12</td><td class="num">10/10</td><td class="num">17/20 (85%)</td></tr>
+              <tr><td>E3（补充 3 条细粒度写作规则）</td><td class="num">22</td><td class="num">10</td><td class="num">10/10</td><td class="num">20/20 (100%)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>这 3 轮里，哪些是“我们给了选项”，哪些是“AI 自己写的”？</h3>
+      <p>
+        这里必须说实话，不能吹成“AI 凭空发明了三层记忆”：
+      </p>
+      <div class="callout">
+        <div class="callout-title">先划清边界（不夸大）</div>
+        <p>
+          <strong>① Round 1–2 的大开关是我们提前放进候选菜单的</strong>：在提示词里我们已经列出了合法开关（比如把 <code>append_only</code> 改成 <code>slot_update_with_history</code>、把相对日期改成 <code>absolute_iso</code>、打开 <code>History</code> 检索）。所以 AI 并不是发明了这些概念，而是<strong>看错题后选对了该拧哪几个开关</strong>（而且没卡住它的“过滤闲聊”开关它全程没开，说明确实不是盲目全选）。<br />
+          <strong>② 真正没给提示、由 AI 自己写出来的，是 Round 2–3 的几条文字细则</strong>：除了 Round 2 自己补的“更新事件时别把原来的日期区间覆盖丢了”，Round 3 针对最后 3 道错题（<code>Q03</code>、<code>Q08</code>、<code>Q18</code>）自己总结出了下面 3 条：
+        </p>
+      </div>
+
+      <div class="rule-grid">
+        <div class="rule-card">
+          <div class="rule-num">R3 细则 01</div>
+          <h4>单条记录尽量写全主体信息</h4>
+          <p>只看前 2 条搜索结果时，如果一条只写“年糕换了徐汇安宠医院”，另一条才写“年糕是柯基”，搜诊所就可能漏掉品种。AI 要求更新关系时把稳定属性（如品种）顺手带全。</p>
+        </div>
+        <div class="rule-card">
+          <div class="rule-num">R3 细则 02</div>
+          <h4>放弃某件事时，连带目标一起归档</h4>
+          <p>之前“学西班牙语”和“年底考 A2”被拆成了两条，结果放弃西语时 A2 掉队了。AI 要求归档主事项时，把直接挂在上面的子目标合并进同一条历史记录。</p>
+        </div>
+        <div class="rule-card">
+          <div class="rule-num">R3 细则 03（需客观看待）</div>
+          <h4>当前表别用“不再喝 X”这种否定句</h4>
+          <p>之前当前表写着“不再喝燕麦拿铁，改喝无糖美式”，AI 改成只写“改喝无糖美式”。<strong>客观说</strong>：这既减少了旧词干扰检索，也部分是在迎合我们打分器里“答现状不能出现旧词燕麦拿铁”的检查（带点应试味）。</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>轮次</th>
+              <th>本轮修改内容</th>
+              <th class="num">得分</th>
+              <th>棘轮结果</th>
+              <th class="num">State / History</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>R0 (E0)</strong></td>
+              <td>初始基线：只用 <code>ADD</code>，只搜 <code>State</code></td>
+              <td class="num">11/20</td>
+              <td><span class="badge badge-warn">● BASE</span></td>
+              <td class="num">36 / 0</td>
+            </tr>
+            <tr>
+              <td><strong>R1 (E1)</strong></td>
+              <td>打开更新归档（<code>slot_update_with_history</code>）+ 取消删除 + 开放搜 <code>History</code></td>
+              <td class="num">15/20</td>
+              <td><span class="badge badge-good">✓ ACCEPT +4</span></td>
+              <td class="num">20 / 10</td>
+            </tr>
+            <tr>
+              <td><strong>R2 (E2)</strong></td>
+              <td>打开绝对日期（<code>absolute_iso</code>）+ 自写规则“更新时继承原日期区间”，删掉 <code>E0</code> 旧规则</td>
+              <td class="num">17/20</td>
+              <td><span class="badge badge-good">✓ ACCEPT +2</span></td>
+              <td class="num">23 / 12</td>
+            </tr>
+            <tr>
+              <td><strong>R3 (E3)</strong></td>
+              <td>自写 3 条细则：补全主体标识 + 合并关联子目标 + 当前表禁用否定旧值</td>
+              <td class="num">20/20</td>
+              <td><span class="badge badge-good">✓ ACCEPT +3</span></td>
+              <td class="num">22 / 10</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 6: Interactive Memory Inspector -->
+    <section id="inspector">
+      <h2>6. 眼见为实：记忆本改前、改后长什么样？</h2>
+      <p>
+        点下面三个按钮，可以直接看实跑出来的真实笔记条目（左边是全量上下文下没整理的脏本子，右边是加了 Top-2 跑完 3 轮后的 <code>State</code> 和 <code>History</code>）：
+      </p>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">真实记忆条目抽样对比</h3>
+            <p class="card-subtitle" id="memSubtitle">全量上下文 E1（State=39, History=0）：新旧事实冲突并存、取消计划未删、大量闲聊噪声</p>
+          </div>
+          <div class="controls">
+            <button class="seg-btn active" type="button" data-mem-tab="dirty">未整理的脏本子 (E1 全量)</button>
+            <button class="seg-btn" type="button" data-mem-tab="clean-state">E3 当前表 State (22条)</button>
+            <button class="seg-btn" type="button" data-mem-tab="clean-history">E3 历史表 History (10条)</button>
+          </div>
+        </div>
+
+        <div class="mem-list" id="mem-dirty">
+          <div class="mem-item mem-issue">
+            <div class="mem-meta"><span class="mem-tag">M001 vs M022</span><span>profile.residence · 新旧住址同时存在</span></div>
+            <strong>M001 (S01):</strong> 现在住在杭州西湖区。 &nbsp;/&nbsp; <strong>M022 (S06):</strong> 已经搬到上海，现在住在上海徐汇区衡山路附近的新公寓。
+          </div>
+          <div class="mem-item mem-issue">
+            <div class="mem-meta"><span class="mem-tag">M004 vs M015</span><span>preference.coffee · 新旧咖啡同时存在</span></div>
+            <strong>M004 (S01):</strong> 平时喝燕麦拿铁。 &nbsp;/&nbsp; <strong>M015 (S04):</strong> 从这周开始不喝燕麦拿铁，日常全部改喝无糖美式。
+          </div>
+          <div class="mem-item mem-issue">
+            <div class="mem-meta"><span class="mem-tag">M008 vs M011</span><span>travel.plan · 已取消的行程还留在当前表</span></div>
+            <strong>M008 (S02):</strong> 打算去京都赏樱，预算大概 12000 元。 &nbsp;/&nbsp; <strong>M011 (S03):</strong> 决定取消 3 月去京都赏樱的计划。
+          </div>
+          <div class="mem-item mem-issue">
+            <div class="mem-meta"><span class="mem-tag">M006 / M007 / M032 / M033</span><span>闲聊塞进当前表，History = 0 条</span></div>
+            “外面风很大”、“科幻片节奏有点慢”、“这周上海刮台风”、“早高峰打车排了四十多分钟”全进了当前表，花生过敏也重复存了两遍（M005 + M035）。
+          </div>
+        </div>
+
+        <div class="mem-list hidden" id="mem-clean-state">
+          <div class="mem-item mem-clean">
+            <div class="mem-meta"><span class="mem-tag">M001 · v2</span><span>profile.residence</span><span>event_time=2026-06-12</span></div>
+            现居住在上海市徐汇区衡山路附近的新公寓，月租金 8500 元。（杭州已移出当前表）
+          </div>
+          <div class="mem-item mem-clean">
+            <div class="mem-meta"><span class="mem-tag">M002 · v3</span><span>employment.current</span><span>event_time=2026-06-01</span></div>
+            用户于 2026-06-01 在上海正式入职极光智能，担任 AI Infra 负责人。（同一条记录更新了 2 次）
+          </div>
+          <div class="mem-item mem-clean">
+            <div class="mem-meta"><span class="mem-tag">M004 · v2</span><span>preference.coffee</span><span>event_time=2026-04-20</span></div>
+            自 2026-04-20 起，日常咖啡全部改喝无糖美式，原因是近期体检提示糖分偏高。（不再夹带旧词“燕麦拿铁”）
+          </div>
+          <div class="mem-item mem-clean">
+            <div class="mem-meta"><span class="mem-tag">M005 · v1 [INV]</span><span>health.allergy</span><span>event_time=2026-01-10</span></div>
+            对花生严重过敏；推荐餐厅或食物时必须避开花生。（只保留 1 条）
+          </div>
+          <div class="mem-item mem-clean">
+            <div class="mem-meta"><span class="mem-tag">M017 · v2</span><span>education.japanese_gojuon_learning</span><span>event_time=2026-08-19</span></div>
+            用户现正在学习日语五十音图。（西班牙语已移出当前表）
+          </div>
+          <div class="mem-item mem-clean">
+            <div class="mem-meta"><span class="mem-tag">M018 · v1</span><span>relationship.pet_veterinary_clinic</span><span>event_time=2026-08-18</span></div>
+            用户养的宠物犬年糕是柯基犬；其在上海的新固定兽医诊所为徐汇安宠医院。（单条写全，搜到这一条就能答完整）
+          </div>
+        </div>
+
+        <div class="mem-list hidden" id="mem-clean-history">
+          <div class="mem-item mem-hist">
+            <div class="mem-meta"><span class="mem-tag">H003 · UPDATE M004</span><span>2026-04-20</span><span>preference.coffee</span></div>
+            之前「平时喝燕麦拿铁。」 → 变更为「自 2026-04-20 起，日常咖啡全部改喝无糖美式，原因是近期体检提示糖分偏高。」
+          </div>
+          <div class="mem-item mem-hist">
+            <div class="mem-meta"><span class="mem-tag">H004 → H006 · UPDATE M002</span><span>2026-05-15 / 06-12</span><span>employment.current</span></div>
+            之前「在星云科技担任后端工程师。」 → 待入职极光智能 → 「于 2026-06-01 在上海正式入职极光智能，担任 AI Infra 负责人。」
+          </div>
+          <div class="mem-item mem-hist">
+            <div class="mem-meta"><span class="mem-tag">H005 · UPDATE M001</span><span>2026-06-12</span><span>profile.residence</span></div>
+            之前「现居住在杭州市西湖区。」 → 变更为「现居住在上海市徐汇区衡山路附近的新公寓，月租金 8500 元。」
+          </div>
+          <div class="mem-item mem-hist">
+            <div class="mem-meta"><span class="mem-tag">H008 · UPDATE M017</span><span>2026-08-19</span><span>education.spanish_a2_goal</span></div>
+            之前「已报名晚课学西班牙语，目标 2026 年底前考过西班牙语 A2。」 → 变更为「现正在学习日语五十音图。」（原因：新岗位工作太忙放弃 A2 计划）
+          </div>
+          <div class="mem-item mem-hist">
+            <div class="mem-meta"><span class="mem-tag">H001 / H002 / H010</span><span>京都取消 · 半马完赛 · 深圳出差结束</span></div>
+            计划取消和事件完结都保留了原定日期区间、结果数字（1 小时 54 分）和取消原因（项目发版延期）。
+          </div>
+        </div>
+      </div>
+      <p style="font-size:14px;color:var(--text-secondary);">
+        注：即便进化到 <code>E3</code>，当前表里也仍然留着 <code>M006</code>（台风）、<code>M007</code>（科幻片）两条闲聊没清掉——因为那两条刚好没影响 20 题得分，所以提案器懒得管。这也侧面说明：<strong>系统只会按考题压力来改，考题没考到的坏毛病它不会主动修。</strong>
+      </p>
+    </section>
+
+    <!-- Section 7: Anthropic Hierarchy & Dreaming Comparison -->
+    <section id="anthropic">
+      <h2>7. 顺带一聊：这和 Anthropic 的三层记忆 / Auto-Dream 有啥异同？</h2>
+      <p>
+        如果你了解 Claude Code 的文件记忆（<code>MEMORY.md</code> + 主题文件 + 原始对话）和后台整理功能 <strong>Auto-Dream</strong>，或者 Anthropic Managed Agents 的 <code>Memory Stores</code>，会发现它们和 MemRSI 有点像，但其实<strong>干的不是同一层的事</strong>：
+      </p>
+
+      <h3>7.1 记忆分层：大家不约而同都在“冷热分离”</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>这一层干嘛用</th>
+              <th>MemRSI 三层</th>
+              <th>Claude Code 文件记忆</th>
+              <th>Managed Agents <code>Memory Stores</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>热层：平时检索看这里</strong></td>
+              <td><strong>State</strong>（当前成立的事实）</td>
+              <td><strong><code>MEMORY.md</code> 索引 + Topic 文件</strong></td>
+              <td><strong><code>Memory</code> 当前文档</strong>（挂在 <code>/mnt/memory/</code>）</td>
+            </tr>
+            <tr>
+              <td><strong>温层：改了啥、怎么改的</strong></td>
+              <td><strong>History</strong>（旧值 + 变更原因）</td>
+              <td>文件修订与过期清理</td>
+              <td><strong><code>MemoryVersion</code> (<code>memver_...</code>)</strong> 版本链</td>
+            </tr>
+            <tr>
+              <td><strong>冷层：原始对话留底</strong></td>
+              <td><strong>Records</strong>（会话审计日志）</td>
+              <td><strong>原始 Session Transcripts</strong></td>
+              <td><strong>Session Event Stream</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>7.2 Auto-Dream vs. MemRSI：一个是“整理笔记”，一个是“改整理方法”</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>对比点</th>
+              <th>Claude Code Auto-Dream（后台做梦整理）</th>
+              <th>MemRSI（递归改规则/改训练）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>改的是什么？</strong></td>
+              <td><strong>改用户自己的记忆文件</strong>：把相对日期改成绝对日期、删掉矛盾旧事实、合并重复项、把 <code>MEMORY.md</code> 压在 200 行内</td>
+              <td><strong>改“怎么整理记忆”的规则或训练代码本身</strong>（面向所有用户生效）</td>
+            </tr>
+            <tr>
+              <td><strong>整理方法本身变不变？</strong></td>
+              <td>不变——每次按同一套后台提示词整理数据</td>
+              <td>会变——靠固定考题和棘轮一轮轮迭代规则/模型</td>
+            </tr>
+            <tr>
+              <td><strong>会不会考完试才生效？</strong></td>
+              <td>不会，是针对单个用户日常会话的后台维护</td>
+              <td>必须过固定考题验收，不涨分就回滚</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        简单说，两者并不冲突，反而正好上下衔接：<strong>Auto-Dream 负责每天帮单个用户把笔记理干净；MemRSI 这种思路负责定期拿一批失败案例和考题，去打磨“整理笔记的那套规则或模型”本身。</strong>（注：本实验 Round 3 里出现的“单条实体自足”“禁用否定句”等细则，是我们 Top-2 实验自己逼出来的，不是 Auto-Dream 文档里的原话。）
+      </p>
+    </section>
+
+    <!-- Section 8: Critical Limitations & Takeaways -->
+    <section id="limits">
+      <h2>8. 泼盆冷水：这个迷你实验「没有」证明什么？</h2>
+      <p>
+        为了避免自我感觉太好，这里把本次 1 小时复现最明显的 4 个局限直接摆上台面：
+      </p>
+      <div class="takeaway-list">
+        <div class="takeaway">
+          <div class="takeaway-title">局限 ①：20 题是手造小样本，且没有独立盲测集（有明显的过拟合风险）</div>
+          <p><code>20/20</code> 只说明提案器把这 20 道固定题修通了，<strong>绝不代表泛化到陌生用户、上百轮长对话时也能拿满分</strong>。比如 Round 3 写出的“当前表别写否定句”，部分就是在迎合我们打分器的禁答词检查。真上生产必须拆出<strong>“进化用验证集 + 绝不给提案器看的盲测集”</strong>。</p>
+        </div>
+        <div class="takeaway">
+          <div class="takeaway-title">局限 ②：我们提前给了 6 个“正确答案就在里面”的结构开关</div>
+          <p>Round 1–2 的核心进步其实来自在给定选项里选对开关；如果完全不给预设开关、让 AI 从空白代码库自己长出三层数据库，难度会高出几个数量级。</p>
+        </div>
+        <div class="takeaway">
+          <div class="takeaway-title">局限 ③：真实 LLM 这 3 轮一次没翻车，棘轮拦截是靠 Mock 演示的</div>
+          <p>因为 20 题体量小、起步弱（11/20），真实 LLM 每轮都在涨分，没遇到真正棘手的平台期或回退；图 2 里“拦住两次大跌”的那组曲线是离线 <code>--mode mock</code> 刻意构造的演示，别和真实模型混为一谈。</p>
+        </div>
+        <div class="takeaway">
+          <div class="takeaway-title">局限 ④：只改了规则，没有重训模型权重</div>
+          <p>原论文改的是 RL 训练器的赏罚代码并重训 9B 模型，13 轮翻车 8 次才涨 2.64 分。本机改 <code>MemoryPolicy</code> 确实便宜（~12 万 token）、适合中小团队快速迭代 Prompt/规则，但规则越叠越长后也容易互相打架，不能直接等同于把能力训进权重里。</p>
+        </div>
+      </div>
+
+      <h3>如果只带走 3 句实用经验</h3>
+      <ol>
+        <li><strong>测试集怎么考，系统就怎么长</strong>：全量贴上下文时，系统永远不会主动整理记忆；加上 Top-2 检索限制，脏库才现原形。设计好“钻不了空子”的评测，比堆复杂 Agent 框架更重要。</li>
+        <li><strong>报错日志越细，AI 改规则越准</strong>：只喂总分等于让它盲猜；把错题、缺失词、校验报错和检索到的 Top-2 文本一起喂进去，它才能定位具体问题。</li>
+        <li><strong>棘轮必须配盲测集用</strong>：严格棘轮能挡住明显改崩的版本，但防不住“为了这几道考题硬打补丁”的应试过拟合。</li>
+      </ol>
+
+      <h3>本机复现命令</h3>
+      <div class="code-block" id="reproCode">
+        <button class="copy-btn" type="button" id="copyBtn">复制命令</button>
+<span class="comment"># 1. 跑纯 Python 单元测试（7 项全过，零外部依赖）</span>
+python3 -m unittest discover -s experiments/01-memrsi-mini/tests -v
+
+<span class="comment"># 2. 零成本离线 Mock 模式（&lt;1 秒演示 E0→E3 与 2 次棘轮回滚）</span>
+python3 experiments/01-memrsi-mini/main.py --mode mock
+
+<span class="comment"># 3. 真实 LLM 模式 + BM25 Top-2 检索限制（复现本文 11/20 → 20/20 实测）</span>
+pip install -r experiments/01-memrsi-mini/requirements.txt
+python3 experiments/01-memrsi-mini/main.py --mode claude --top-k 2 --rounds 3</div>
+    </section>
+
+    <footer>
+      <span>Paper Lab · <code>experiments/01-memrsi-mini/</code></span>
+      <span>Experiment Notes · 基于 MemRSI (arXiv:2611.36706) 本机迷你实测记录</span>
+    </footer>
+  </main>
+
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. Theme toggle + reading progress bar
+    // -----------------------------------------------------------------------
+    const rootEl = document.documentElement;
+    const themeBtn = document.getElementById('themeToggle');
+    function isDarkNow() {
+      const explicit = rootEl.getAttribute('data-theme');
+      if (explicit === 'dark') return true;
+      if (explicit === 'light') return false;
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    function syncThemeBtn() {
+      themeBtn.textContent = isDarkNow() ? '☀️ 浅色' : '🌙 深色';
+    }
+    const savedTheme = localStorage.getItem('memrsi-blog-theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      rootEl.setAttribute('data-theme', savedTheme);
+    }
+    syncThemeBtn();
+    themeBtn.addEventListener('click', () => {
+      const next = isDarkNow() ? 'light' : 'dark';
+      rootEl.setAttribute('data-theme', next);
+      localStorage.setItem('memrsi-blog-theme', next);
+      syncThemeBtn();
+    });
+
+    const progressBar = document.getElementById('progressBar');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100;
+      progressBar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    }, { passive: true });
+
+    // -----------------------------------------------------------------------
+    // 2. Chart 1: Evolution Trajectory Line Chart (Interactive + Table View)
+    // -----------------------------------------------------------------------
+    const CHART1_DATA = {
+      live: {
+        subtitle: '真实 LLM 实测（网关模型 aws_claude_opus_5.5）：加 Top-2 检索限制 vs. 全量贴给答题员',
+        xLabels: ['R0 (E0)', 'R1 (E1)', 'R2 (E2)', 'R3 (E3)'],
+        series: [
+          {
+            id: 'topk2',
+            name: 'BM25 Top-2 检索限制（实测）',
+            color: 'var(--series-1)',
+            dashed: false,
+            points: [
+              { x: 0, y: 11, tag: 'E0 · 11/20', note: '只用 ADD，State=36 / History=0，旧记录挤占前 2 名' },
+              { x: 1, y: 15, tag: 'E1 · 15/20 (+4)', note: '选开更新归档 + 取消删除 + 开放搜 History' },
+              { x: 2, y: 17, tag: 'E2 · 17/20 (+2)', note: '选开绝对日期 + 自写“更新继承原日期区间”' },
+              { x: 3, y: 20, tag: 'E3 · 20/20 (+3)', note: '自写 3 条细则（写全主体 + 合并目标 + 禁用否定旧值）' },
+            ],
+          },
+          {
+            id: 'fulldump',
+            name: '全量上下文无限制（伪满分对照）',
+            color: 'var(--series-2)',
+            dashed: true,
+            points: [
+              { x: 0, y: 18, tag: 'E0 · 18/20', note: 'State=34 / History=0；S01 因空 event_time 被拒丢 2 题' },
+              { x: 1, y: 20, tag: 'E1 · 20/20 (+2)', note: '修好 S01 字段校验即早停，State=39 / History=0（靠开卷硬推理）' },
+            ],
+          },
+        ],
+      },
+      mock: {
+        subtitle: '离线 Mock 模拟（非真实 LLM，人为塞入 2 个坏提案演示棘轮回滚效果）',
+        xLabels: ['R0', 'R1', 'R2', 'R3', 'R4', 'R5'],
+        series: [
+          {
+            id: 'ratchet',
+            name: '有棘轮（Simulated · 不涨分就回滚）',
+            color: 'var(--series-1)',
+            dashed: false,
+            points: [
+              { x: 0, y: 7, tag: 'E0 · 7/20', note: '朴素基线（State=22, History=0）' },
+              { x: 1, y: 14, tag: 'E1 · 14/20 (+7)', note: 'ACCEPT：启用 UPDATE + History' },
+              { x: 2, y: 14, tag: 'ROLLBACK → E1', note: '拦住激进 TTL 清理（候选跌至 10/20，误删花生过敏）' },
+              { x: 3, y: 18, tag: 'E2 · 18/20 (+4)', note: 'ACCEPT：精确 delete_with_reason + 保护不变量 + NOOP' },
+              { x: 4, y: 18, tag: 'ROLLBACK → E2', note: '拦住丢弃 State 层提案（候选崩至 6/20）' },
+              { x: 5, y: 20, tag: 'E3 · 20/20 (+2)', note: 'ACCEPT：absolute_iso + 三层全暴露' },
+            ],
+          },
+          {
+            id: 'unratcheted',
+            name: 'Unratcheted 无回滚对照',
+            color: 'var(--series-2)',
+            dashed: true,
+            points: [
+              { x: 0, y: 7, tag: 'E0 · 7/20', note: '朴素基线' },
+              { x: 1, y: 14, tag: 'U1 · 14/20', note: '接受 R1' },
+              { x: 2, y: 10, tag: 'U2 · 10/20 (-4)', note: '盲目接受激进清理 → 误删过敏等长期约束' },
+              { x: 3, y: 18, tag: 'U3 · 18/20', note: '接受 R3 恢复' },
+              { x: 4, y: 6, tag: 'U4 · 6/20 (-12)', note: '盲目接受丢弃 State → 灾难性退步' },
+              { x: 5, y: 20, tag: 'U5 · 20/20', note: '接受 R5 恢复' },
+            ],
+          },
+        ],
+      },
+    };
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    function el(tag, attrs = {}, text = null) {
+      const node = document.createElementNS(svgNS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      if (text !== null) node.textContent = text;
+      return node;
+    }
+
+    let chart1Mode = 'live';
+    function renderChart1() {
+      const cfg = CHART1_DATA[chart1Mode];
+      document.getElementById('chart1Sub').textContent = cfg.subtitle;
+
+      // Legend
+      const legendEl = document.getElementById('chart1Legend');
+      legendEl.innerHTML = cfg.series.map(s => `
+        <span class="legend-item">
+          <span class="legend-swatch ${s.dashed ? 'dashed' : ''}" style="${s.dashed ? `border-top-color:${s.color}` : `background:${s.color}`}"></span>
+          <span>${s.name}</span>
+        </span>
+      `).join('');
+
+      // Accessible table
+      const tableEl = document.getElementById('chart1Table');
+      const headerCells = cfg.series.map(s => `<th class="num">${s.name}</th>`).join('');
+      const bodyRows = cfg.xLabels.map((lbl, idx) => {
+        const cols = cfg.series.map(s => {
+          const pt = s.points.find(p => p.x === idx);
+          return `<td class="num">${pt ? `${pt.y}/20` : '—'}</td>`;
+        }).join('');
+        return `<tr><td><strong>${lbl}</strong></td>${cols}</tr>`;
+      }).join('');
+      tableEl.innerHTML = `<table><thead><tr><th>轮次</th>${headerCells}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+
+      // SVG geometry
+      const svg = document.getElementById('chart1Svg');
+      svg.innerHTML = '';
+      const W = 760, H = 285;
+      const pad = { top: 24, right: 118, bottom: 38, left: 46 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const nX = cfg.xLabels.length;
+      const xPos = i => pad.left + (nX === 1 ? plotW / 2 : (i / (nX - 1)) * plotW);
+      const yPos = v => pad.top + plotH - (v / 20) * plotH;
+
+      // Horizontal recessive gridlines (0, 5, 10, 15, 20)
+      [0, 5, 10, 15, 20].forEach(val => {
+        const y = yPos(val);
+        svg.appendChild(el('line', {
+          x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+          stroke: 'var(--grid-line)', 'stroke-width': val === 0 ? 1.5 : 1
+        }));
+        svg.appendChild(el('text', {
+          x: pad.left - 10, y: y + 4, 'text-anchor': 'end',
+          fill: 'var(--text-muted)', 'font-size': 11.5,
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace'
+        }, `${val}`));
+      });
+
+      // X axis labels
+      cfg.xLabels.forEach((lbl, i) => {
+        svg.appendChild(el('text', {
+          x: xPos(i), y: H - 12, 'text-anchor': 'middle',
+          fill: 'var(--text-secondary)', 'font-size': 12, 'font-weight': 600
+        }, lbl));
+      });
+
+      // Vertical hover crosshair
+      const crosshair = el('line', {
+        x1: pad.left, y1: pad.top, x2: pad.left, y2: pad.top + plotH,
+        stroke: 'var(--border-strong)', 'stroke-width': 1, 'stroke-dasharray': '3 3',
+        opacity: 0
+      });
+      svg.appendChild(crosshair);
+
+      // Lines & markers
+      cfg.series.forEach(s => {
+        const d = s.points.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${xPos(p.x)} ${yPos(p.y)}`).join(' ');
+        const pathAttrs = {
+          d, fill: 'none', stroke: s.color, 'stroke-width': 2.2,
+          'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+        };
+        if (s.dashed) pathAttrs['stroke-dasharray'] = '6 4';
+        svg.appendChild(el('path', pathAttrs));
+
+        // Markers with 2px surface ring (>=8px diameter -> r=4.5)
+        s.points.forEach(p => {
+          svg.appendChild(el('circle', {
+            cx: xPos(p.x), cy: yPos(p.y), r: 4.5,
+            fill: s.color, stroke: 'var(--surface)', 'stroke-width': 2
+          }));
+        });
+
+        // Selective direct end label (in text-primary ink, never series color)
+        const last = s.points[s.points.length - 1];
+        const yOffset = (chart1Mode === 'live' && s.id === 'fulldump') ? -10 : (chart1Mode === 'mock' && s.id === 'unratcheted' ? 16 : 4);
+        svg.appendChild(el('text', {
+          x: xPos(last.x) + 10, y: yPos(last.y) + yOffset,
+          fill: 'var(--text-primary)', 'font-size': 12, 'font-weight': 700
+        }, `${last.y}/20`));
+      });
+
+      // Invisible interactive hit columns per X step
+      const tip = document.getElementById('chart1Tip');
+      const wrap = document.getElementById('chart1Wrap');
+      const colW = plotW / Math.max(1, nX - 1);
+      cfg.xLabels.forEach((lbl, i) => {
+        const cx = xPos(i);
+        const hit = el('rect', {
+          x: Math.max(pad.left, cx - colW / 2),
+          y: pad.top,
+          width: colW,
+          height: plotH,
+          fill: 'transparent',
+          style: 'cursor: crosshair;'
+        });
+        hit.addEventListener('mouseenter', () => {
+          crosshair.setAttribute('x1', cx);
+          crosshair.setAttribute('x2', cx);
+          crosshair.setAttribute('opacity', '1');
+          const rows = cfg.series.map(s => {
+            const pt = s.points.find(p => p.x === i);
+            if (!pt) return '';
+            return `
+              <div class="tooltip-row">
+                <span><span class="kpi-swatch" style="background:${s.color};margin-right:5px;"></span>${s.name.split('（')[0]}</span>
+                <strong>${pt.y}/20 (${Math.round(pt.y * 5)}%)</strong>
+              </div>
+              <div class="tooltip-note">${pt.note}</div>
+            `;
+          }).join('');
+          tip.innerHTML = `<div class="tooltip-head">${lbl}</div>${rows}`;
+          tip.classList.add('visible');
+          const rect = wrap.getBoundingClientRect();
+          const leftPx = (cx / W) * rect.width;
+          const placeRight = leftPx < rect.width * 0.58;
+          tip.style.left = placeRight ? `${leftPx + 14}px` : `${Math.max(8, leftPx - 260)}px`;
+          tip.style.top = '18px';
+        });
+        hit.addEventListener('mouseleave', () => {
+          crosshair.setAttribute('opacity', '0');
+          tip.classList.remove('visible');
+        });
+        svg.appendChild(hit);
+      });
+    }
+
+    document.querySelectorAll('[data-chart1-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        chart1Mode = btn.getAttribute('data-chart1-mode');
+        document.querySelectorAll('[data-chart1-mode]').forEach(b => b.classList.toggle('active', b === btn));
+        renderChart1();
+      });
+    });
+    document.getElementById('toggleTable1').addEventListener('click', (e) => {
+      const tbl = document.getElementById('chart1Table');
+      const open = tbl.classList.toggle('hidden');
+      e.currentTarget.classList.toggle('active', !open);
+    });
+    renderChart1();
+
+    // -----------------------------------------------------------------------
+    // 3. Chart 2: Grouped Bar Chart (State vs. History counts)
+    // -----------------------------------------------------------------------
+    function renderChart2() {
+      const data = [
+        { gen: 'E0 (11/20)', state: 36, history: 0, note: 'append_only 堆满 36 条，History 彻底闲置' },
+        { gen: 'E1 (15/20)', state: 20, history: 10, note: '启用 slot_update_with_history，State 瘦身 44%' },
+        { gen: 'E2 (17/20)', state: 23, history: 12, note: '绝对日期 + 继承起止日期区间，temporal 满分' },
+        { gen: 'E3 (20/20)', state: 22, history: 10, note: '实体自足 + State 禁用否定旧值，全桶 20/20' },
+      ];
+      const svg = document.getElementById('chart2Svg');
+      svg.innerHTML = '';
+      const W = 760, H = 265;
+      const pad = { top: 26, right: 24, bottom: 38, left: 46 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const maxY = 40;
+      const yPos = v => pad.top + plotH - (v / maxY) * plotH;
+
+      [0, 10, 20, 30, 40].forEach(val => {
+        const y = yPos(val);
+        svg.appendChild(el('line', {
+          x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+          stroke: 'var(--grid-line)', 'stroke-width': val === 0 ? 1.5 : 1
+        }));
+        svg.appendChild(el('text', {
+          x: pad.left - 10, y: y + 4, 'text-anchor': 'end',
+          fill: 'var(--text-muted)', 'font-size': 11.5,
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace'
+        }, `${val}`));
+      });
+
+      const groupW = plotW / data.length;
+      const barW = 34;
+      const barGap = 4; // >=2px surface gap between adjacent bars
+      const tip = document.getElementById('chart2Tip');
+      const wrap = document.getElementById('chart2Wrap');
+
+      function roundedTopPath(x, y, w, h, r) {
+        if (h <= 0) return '';
+        const rr = Math.min(r, h, w / 2);
+        return `M ${x} ${y + h} L ${x} ${y + rr} Q ${x} ${y} ${x + rr} ${y} L ${x + w - rr} ${y} Q ${x + w} ${y} ${x + w} ${y + rr} L ${x + w} ${y + h} Z`;
+      }
+
+      data.forEach((d, i) => {
+        const cx = pad.left + groupW * i + groupW / 2;
+        const x1 = cx - barW - barGap / 2;
+        const x2 = cx + barGap / 2;
+
+        // State bar
+        const h1 = (d.state / maxY) * plotH;
+        const y1 = yPos(d.state);
+        svg.appendChild(el('path', { d: roundedTopPath(x1, y1, barW, h1, 4), fill: 'var(--series-1)' }));
+        svg.appendChild(el('text', {
+          x: x1 + barW / 2, y: y1 - 6, 'text-anchor': 'middle',
+          fill: 'var(--text-primary)', 'font-size': 12, 'font-weight': 700,
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace'
+        }, `${d.state}`));
+
+        // History bar
+        const h2 = (d.history / maxY) * plotH;
+        const y2 = yPos(d.history);
+        if (h2 > 0) {
+          svg.appendChild(el('path', { d: roundedTopPath(x2, y2, barW, h2, 4), fill: 'var(--series-3)' }));
+        }
+        svg.appendChild(el('text', {
+          x: x2 + barW / 2, y: Math.min(y2 - 6, pad.top + plotH - 6), 'text-anchor': 'middle',
+          fill: 'var(--text-primary)', 'font-size': 12, 'font-weight': 700,
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace'
+        }, `${d.history}`));
+
+        // X label
+        svg.appendChild(el('text', {
+          x: cx, y: H - 12, 'text-anchor': 'middle',
+          fill: 'var(--text-secondary)', 'font-size': 12, 'font-weight': 600
+        }, d.gen));
+
+        // Interactive group hit target
+        const hit = el('rect', {
+          x: pad.left + groupW * i + 6, y: pad.top, width: groupW - 12, height: plotH,
+          fill: 'transparent', style: 'cursor: pointer;'
+        });
+        hit.addEventListener('mouseenter', () => {
+          tip.innerHTML = `
+            <div class="tooltip-head">${d.gen}</div>
+            <div class="tooltip-row"><span><span class="kpi-swatch" style="background:var(--series-1);margin-right:5px;"></span>State 条目</span><strong>${d.state} 条</strong></div>
+            <div class="tooltip-row"><span><span class="kpi-swatch" style="background:var(--series-3);margin-right:5px;"></span>History 条目</span><strong>${d.history} 条</strong></div>
+            <div class="tooltip-note">${d.note}</div>
+          `;
+          tip.classList.add('visible');
+          const rect = wrap.getBoundingClientRect();
+          const leftPx = (cx / W) * rect.width;
+          tip.style.left = leftPx < rect.width * 0.58 ? `${leftPx + 18}px` : `${Math.max(8, leftPx - 250)}px`;
+          tip.style.top = '18px';
+        });
+        hit.addEventListener('mouseleave', () => tip.classList.remove('visible'));
+        svg.appendChild(hit);
+      });
+    }
+    document.getElementById('toggleTable2').addEventListener('click', (e) => {
+      const tbl = document.getElementById('chart2Table');
+      const open = tbl.classList.toggle('hidden');
+      e.currentTarget.classList.toggle('active', !open);
+    });
+    renderChart2();
+
+    // -----------------------------------------------------------------------
+    // 4. Memory Inspector tabs & Copy command button
+    // -----------------------------------------------------------------------
+    const memSubtitles = {
+      'dirty': '全量上下文 E1（State=39, History=0）：新旧事实冲突并存、取消计划未删、大量闲聊噪声',
+      'clean-state': 'BM25 Top-2 进化后 E3（State=22）：仅留最新有效真相，带版本号 v2/v3，单条实体自足且无否定旧词污染',
+      'clean-history': 'BM25 Top-2 进化后 E3（History=10）：每一次状态变更与取消均有时间戳、旧值、新值与原因',
+    };
+    document.querySelectorAll('[data-mem-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-mem-tab');
+        document.querySelectorAll('[data-mem-tab]').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('memSubtitle').textContent = memSubtitles[key];
+        ['dirty', 'clean-state', 'clean-history'].forEach(k => {
+          document.getElementById(`mem-${k}`).classList.toggle('hidden', k !== key);
+        });
+      });
+    });
+
+    const copyBtn = document.getElementById('copyBtn');
+    copyBtn.addEventListener('click', async () => {
+      const raw = [
+        'python3 -m unittest discover -s experiments/01-memrsi-mini/tests -v',
+        'python3 experiments/01-memrsi-mini/main.py --mode mock',
+        'pip install -r experiments/01-memrsi-mini/requirements.txt',
+        'python3 experiments/01-memrsi-mini/main.py --mode claude --top-k 2 --rounds 3'
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(raw);
+        copyBtn.textContent = '已复制 ✓';
+        setTimeout(() => { copyBtn.textContent = '复制命令'; }, 1600);
+      } catch {
+        copyBtn.textContent = '请手动复制';
+      }
+    });
+  </script>
+</body>
+</html>

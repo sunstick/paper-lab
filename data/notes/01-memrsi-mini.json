@@ -1,0 +1,61 @@
+{
+  "id": "01-memrsi-mini",
+  "date": "2026-12-08",
+  "paper_id": "2611.36706",
+  "paper_title": "MemRSI: Learning Self-Improving Memory Agents via Recursive Policy-Harness Evolution",
+  "github_url": "https://github.com/sunstick/paper-lab/tree/main/experiments/01-memrsi-mini",
+  "experiment_path": "experiments/01-memrsi-mini",
+  "html_file": "01-memrsi-mini.html",
+  "status": {
+    "zh": "本机实测完成",
+    "en": "Local Repro Verified"
+  },
+  "headline": {
+    "zh": "让 AI 自己读错题、改记忆规则，到底靠谱吗？— MemRSI 本机 1 小时迷你复现",
+    "en": "Can an LLM Improve Its Own Memory Rules From Mistakes? A 1-Hour Local MemRSI Repro & Critique"
+  },
+  "summary": {
+    "zh": "用纯 Python 实现 MemRSI 的三层记忆表（State / History / Records）、校验器与防倒退棘轮。实测记录了全量上下文下的“20/20 伪满分”踩坑、加 BM25 Top-2 限制后从 11/20 涨到 20/20 的过程，并老实复盘了小样本过拟合、预设开关边界等 4 个局限。",
+    "en": "A pure-Python local reproduction of MemRSI's 3-tier memory store (State / History / Records), validator, and strict evaluation ratchet. Covers the full-context 'false 20/20' pitfall, the 11/20 → 20/20 climb under a frozen BM25 Top-2 retriever, and an honest critique of 4 limitations (overfitting, preset switches, no weight training, mock-only rollbacks)."
+  },
+  "metrics": {
+    "zh": [
+      "Top-2 实测：11/20 → 20/20",
+      "History 历史表：0 → 10 条",
+      "State 当前表：36 → 22 条",
+      "消耗：~126K tokens"
+    ],
+    "en": [
+      "Top-2 Score: 11/20 → 20/20",
+      "History Table: 0 → 10 entries",
+      "State Table: 36 → 22 entries",
+      "Usage: ~126K tokens"
+    ]
+  },
+  "highlights": {
+    "zh": [
+      "大白话拆清里外两层架构：内层是按规则记笔记的记忆管家，外层是看错题本改规则的自动教练。",
+      "踩出“1 页纸开卷考”伪满分坑：不限检索时脏库也能考 20/20；加上 BM25 Top-2 后 E0 跌回 11/20，3 轮才涨到 20/20。",
+      "不吹不黑：明确区分哪些是提前给好的开关、哪些是 AI 自写的细则，并直指 20 题无盲测集、轻度应试等 4 个局限。"
+    ],
+    "en": [
+      "Plain-language breakdown of the inner memory agent vs. outer error-driven rule-editing loop.",
+      "Exposes the 'open-book 1-page' eval trap (39 cluttered State items scoring 20/20 without retrieval limits) vs. genuine 11/20 → 20/20 improvement under BM25 Top-2.",
+      "Candid critique: separates preset switches from free-form rules and calls out 4 limits including small-set overfitting and lack of a held-out test split."
+    ]
+  },
+  "tags": [
+    {
+      "zh": "RSI / 自我进化",
+      "en": "RSI / Self-Improvement"
+    },
+    {
+      "zh": "Agent Memory",
+      "en": "Agent Memory"
+    },
+    {
+      "zh": "实验复盘",
+      "en": "Experiment Notes"
+    }
+  ]
+}

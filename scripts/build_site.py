@@ -5,9 +5,11 @@ Static Site Generator for ~/workspace/paper-lab
 Reads structured JSON issues from:
   - data/papers/*.json    (Paper Lab Scout experiment cards)
   - data/builders/*.json  (Follow Builders daily/weekly digests)
+  - data/notes/*.json     (Hands-on Experiment Notes linking to notes/*.html)
 
-And compiles a single self-contained, file:// and GitHub Pages compatible:
+And compiles a self-contained, file:// and GitHub Pages compatible:
   - docs/index.html
+  - docs/notes/*.html     (copied from notes/*.html referenced by data/notes/*.json)
 
 Zero external dependencies (Python 3 stdlib only).
 """
@@ -16,11 +18,14 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import shutil
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
+NOTES_SRC_DIR = ROOT / "notes"
+DOCS_NOTES_DIR = ROOT / "docs" / "notes"
 OUT_HTML = ROOT / "docs" / "index.html"
 
 
@@ -841,6 +846,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <button class="tab-btn active" data-tab="papers">
           🧪 <span id="tab-label-papers">Paper Lab</span> <span class="tab-count" id="count-papers">0</span>
         </button>
+        <button class="tab-btn" data-tab="notes">
+          📓 <span id="tab-label-notes">Experiment Notes</span> <span class="tab-count" id="count-notes">0</span>
+        </button>
         <button class="tab-btn" data-tab="builders">
           📡 <span id="tab-label-builders">Follow Builders</span> <span class="tab-count" id="count-builders">0</span>
         </button>
@@ -898,8 +906,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         htmlLang: "zh-CN",
         docTitle: "AI Paper Lab & Builders 精选归档",
         tabPapers: "Paper Lab",
+        tabNotes: "Experiment Notes",
         tabBuilders: "Follow Builders",
         tabSaved: "想复现",
+        notesHeader: "Experiment Notes",
+        notesSub: (n) => `共 ${n} 篇动手复现记录 · 记录真实跑通结果、踩坑与架构拆解`,
+        allNotes: "全部笔记",
+        openNoteBtn: "📓 打开 Experiment Note",
+        noteCodeBtn: "💻 GitHub 源码",
+        paperNoteLinkBtn: "📓 Experiment Notes",
+        highlightsLabel: "🔬 核心实测亮点",
+        emptyNotes: "暂无匹配的 Experiment Notes，试试清空搜索或切换标签。",
         searchPlaceholder: "搜索论文、概念、Builder...",
         themeToggleTitle: "切换深色/浅色主题",
         sideArchive: "历史归档",
@@ -953,8 +970,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         htmlLang: "en",
         docTitle: "AI Paper Lab & Builders Digest",
         tabPapers: "Paper Lab",
+        tabNotes: "Experiment Notes",
         tabBuilders: "Follow Builders",
         tabSaved: "Repro Queue",
+        notesHeader: "Experiment Notes",
+        notesSub: (n) => `${n} hands-on reproduction note${n === 1 ? "" : "s"} · Real local runs, pitfalls & architecture teardowns`,
+        allNotes: "All Notes",
+        openNoteBtn: "📓 Open Experiment Note",
+        noteCodeBtn: "💻 GitHub Source",
+        paperNoteLinkBtn: "📓 Experiment Notes",
+        highlightsLabel: "🔬 Key Observed Highlights",
+        emptyNotes: "No matching Experiment Notes. Try clearing your search or topic filter.",
         searchPlaceholder: "Search papers, concepts, builders...",
         themeToggleTitle: "Toggle light / dark theme",
         sideArchive: "Archive",
@@ -1041,9 +1067,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       return seeded;
     }
 
+    function detectInitialTab() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qTab = (params.get("tab") || "").toLowerCase();
+        if (["papers", "notes", "builders", "saved"].includes(qTab)) return qTab;
+      } catch {}
+      return "papers";
+    }
+
     const state = {
       lang: detectInitialLang(),
-      tab: "papers",
+      tab: detectInitialTab(),
       selectedDate: "ALL",
       selectedTag: "ALL",
       query: "",
@@ -1142,8 +1177,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       document.documentElement.lang = t.htmlLang;
       document.title = t.docTitle;
       document.getElementById("tab-label-papers").textContent = t.tabPapers;
+      document.getElementById("tab-label-notes").textContent = t.tabNotes;
       document.getElementById("tab-label-builders").textContent = t.tabBuilders;
       document.getElementById("tab-label-saved").textContent = t.tabSaved;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === state.tab);
+      });
       document.getElementById("search-input").placeholder = t.searchPlaceholder;
       document.getElementById("theme-toggle").title = t.themeToggleTitle;
       document.getElementById("side-title-archive").textContent = t.sideArchive;
@@ -1157,8 +1196,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
     function updateCounts() {
       const totalPapers = allPapersFlat().length;
+      const totalNotes = (DATA.notes || []).length;
       const totalBuilderIssues = (DATA.builders || []).length;
       document.getElementById("count-papers").textContent = totalPapers;
+      document.getElementById("count-notes").textContent = totalNotes;
       document.getElementById("count-builders").textContent = totalBuilderIssues;
       document.getElementById("count-saved").textContent = state.stars.size;
       document.getElementById("built-at").textContent = DATA.built_at.slice(0, 16).replace("T", " ");
@@ -1192,6 +1233,36 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           th += `<button class="tag-filter ${state.selectedTag === key ? "active" : ""}" data-tag="${escapeHtml(key)}">${escapeHtml(info.label)} (${info.count})</button>`;
         }
         tagCloud.innerHTML = th;
+      } else if (state.tab === "notes") {
+        const notes = DATA.notes || [];
+        const byDate = new Map();
+        for (const n of notes) {
+          byDate.set(n.date, (byDate.get(n.date) || 0) + 1);
+        }
+        let html = `<button class="date-item ${state.selectedDate === "ALL" ? "active" : ""}" data-date="ALL"><span>${escapeHtml(t.allNotes)}</span><span>${notes.length}</span></button>`;
+        for (const [d, cnt] of byDate.entries()) {
+          html += `<button class="date-item ${state.selectedDate === d ? "active" : ""}" data-date="${escapeHtml(d)}"><span>${escapeHtml(d)}</span><span>${cnt}</span></button>`;
+        }
+        dateList.innerHTML = html;
+
+        const tagMap = new Map();
+        for (const n of notes) {
+          for (const tg of normTags(n.tags)) {
+            const cur = tagMap.get(tg.key) || { label: tg[state.lang] || tg.key, count: 0 };
+            cur.count += 1;
+            tagMap.set(tg.key, cur);
+          }
+        }
+        if (tagMap.size) {
+          tagBox.style.display = "block";
+          let th = `<button class="tag-filter ${state.selectedTag === "ALL" ? "active" : ""}" data-tag="ALL">${escapeHtml(t.allTags)}</button>`;
+          for (const [key, info] of [...tagMap.entries()].sort((a, b) => b[1].count - a[1].count)) {
+            th += `<button class="tag-filter ${state.selectedTag === key ? "active" : ""}" data-tag="${escapeHtml(key)}">${escapeHtml(info.label)} (${info.count})</button>`;
+          }
+          tagCloud.innerHTML = th;
+        } else {
+          tagBox.style.display = "none";
+        }
       } else if (state.tab === "builders") {
         const issues = DATA.builders || [];
         if (state.selectedDate === "ALL" && issues.length) {
@@ -1280,6 +1351,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
       const affiliation = loc(p.affiliation);
 
+      const linkedNote = (DATA.notes || []).find((n) => n.paper_id === p.id && n.html_file);
+      const noteBtn = linkedNote
+        ? `<a class="pill-link primary" href="notes/${escapeHtml(linkedNote.html_file)}">${escapeHtml(t.paperNoteLinkBtn)}</a>`
+        : "";
+
       return `
         <article class="card">
           <div class="card-top">
@@ -1304,6 +1380,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
           ${reproSection}
 
           <div class="card-actions">
+            ${noteBtn}
             <a class="pill-link primary" href="${escapeHtml(p.arxiv_url)}" target="_blank" rel="noopener">📄 arXiv:${escapeHtml(p.id)}</a>
             ${ghBtn}
             <button class="pill-link" data-copy-prompt="${escapeHtml(p.id)}">${escapeHtml(t.copyPromptBtn)}</button>
@@ -1610,6 +1687,87 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       }
     }
 
+    function renderNoteCard(n) {
+      const t = ui();
+      const tags = normTags(n.tags);
+      const statusText = loc(n.status);
+      const badges = [
+        statusText ? `<span class="badge tier-a">${escapeHtml(statusText)}</span>` : "",
+        `<span class="badge">${escapeHtml(n.date)}</span>`,
+        ...tags.map((tg) => `<span class="badge ${tg.key.includes("RSI") ? "rsi" : ""}">${escapeHtml(tg[state.lang] || tg.key)}</span>`),
+      ].join("");
+
+      const metricsHtml = locList(n.metrics)
+        .map((m, idx) => `<span class="stat-pill ${idx === 0 ? "blue" : idx === 1 ? "emerald" : idx === 2 ? "violet" : ""}">${escapeHtml(m)}</span>`)
+        .join("");
+
+      const highlightsHtml = locList(n.highlights)
+        .map((h) => `<li>${escapeHtml(h)}</li>`)
+        .join("");
+
+      const noteHref = n.html_file ? `notes/${escapeHtml(n.html_file)}` : "#";
+
+      return `
+        <article class="card">
+          <div class="card-top">
+            <div class="badges">${badges}</div>
+          </div>
+          <h2 class="paper-headline"><a href="${noteHref}" style="color:inherit;">${escapeHtml(loc(n.headline))}</a></h2>
+          <p class="paper-title-en">${escapeHtml(n.paper_title || "")}${n.experiment_path ? ` · <code>${escapeHtml(n.experiment_path)}</code>` : ""}</p>
+
+          ${metricsHtml ? `<div class="builders-hero" style="margin-bottom:14px;">${metricsHtml}</div>` : ""}
+
+          <div class="insight-box">
+            <div>${escapeHtml(loc(n.summary))}</div>
+          </div>
+
+          ${highlightsHtml ? `
+            <div class="context-box">
+              <span class="block-label">${escapeHtml(t.highlightsLabel)}</span>
+              <ul class="exp-list">${highlightsHtml}</ul>
+            </div>
+          ` : ""}
+
+          <div class="card-actions">
+            <a class="pill-link primary" href="${noteHref}">${escapeHtml(t.openNoteBtn)}</a>
+            ${n.github_url ? `<a class="pill-link" href="${escapeHtml(n.github_url)}" target="_blank" rel="noopener">${escapeHtml(t.noteCodeBtn)}</a>` : ""}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderNotesView() {
+      const t = ui();
+      const q = state.query.trim().toLowerCase();
+      let notes = [...(DATA.notes || [])];
+      if (state.selectedDate !== "ALL") {
+        notes = notes.filter((n) => n.date === state.selectedDate);
+      }
+      if (state.selectedTag !== "ALL") {
+        notes = notes.filter((n) => normTags(n.tags).some((tg) => tg.key === state.selectedTag));
+      }
+      if (q) {
+        notes = notes.filter((n) =>
+          allSearchText([n.id, n.paper_id, n.paper_title, n.headline, n.summary, n.metrics, n.highlights, n.tags])
+            .toLowerCase()
+            .includes(q)
+        );
+      }
+      const body = notes.length
+        ? `<div class="cards">${notes.map(renderNoteCard).join("")}</div>`
+        : `<div class="empty-state">${escapeHtml(t.emptyNotes)}</div>`;
+
+      return `
+        <div class="section-header">
+          <div>
+            <h1 class="section-title">${escapeHtml(t.notesHeader)}</h1>
+            <p class="section-sub">${escapeHtml(t.notesSub(notes.length))}</p>
+          </div>
+        </div>
+        ${body}
+      `;
+    }
+
     function render() {
       updateStaticChrome();
       updateCounts();
@@ -1617,6 +1775,8 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       const main = document.getElementById("main-view");
       if (state.tab === "papers") {
         main.innerHTML = renderPapersView(false);
+      } else if (state.tab === "notes") {
+        main.innerHTML = renderNotesView();
       } else if (state.tab === "builders") {
         main.innerHTML = renderBuildersView();
       } else {
@@ -1633,6 +1793,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         state.tab = btn.dataset.tab;
         state.selectedDate = state.tab === "builders" && DATA.builders.length ? DATA.builders[0].date : "ALL";
         state.selectedTag = "ALL";
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set("tab", state.tab);
+          window.history.replaceState({}, "", url.toString());
+        } catch {}
         render();
       };
     });
@@ -1677,9 +1842,27 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 def main() -> None:
     papers = load_issues("papers")
     builders = load_issues("builders")
+    notes = load_issues("notes")
+
+    # Copy referenced HTML experiment notes into docs/notes/ so relative links work on file:// & GitHub Pages
+    copied_notes = 0
+    if notes:
+        DOCS_NOTES_DIR.mkdir(parents=True, exist_ok=True)
+        for note in notes:
+            html_file = note.get("html_file")
+            if not isinstance(html_file, str) or not html_file.strip():
+                continue
+            src = NOTES_SRC_DIR / Path(html_file).name
+            if src.exists():
+                shutil.copy2(src, DOCS_NOTES_DIR / src.name)
+                copied_notes += 1
+            else:
+                print(f"[warn] note HTML missing: {src}")
+
     payload = {
         "built_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "papers": papers,
+        "notes": notes,
         "builders": builders,
     }
     # Prevent accidental </script> termination inside inline JSON
@@ -1688,7 +1871,12 @@ def main() -> None:
     OUT_HTML.parent.mkdir(parents=True, exist_ok=True)
     OUT_HTML.write_text(html, encoding="utf-8")
     total_papers = sum(len(x.get("papers", [])) for x in papers)
-    print(f"Built {OUT_HTML} ({len(html):,} bytes) — {len(papers)} paper issue(s) ({total_papers} cards), {len(builders)} builder digest(s).")
+    print(
+        f"Built {OUT_HTML} ({len(html):,} bytes) — "
+        f"{len(papers)} paper issue(s) ({total_papers} cards), "
+        f"{len(notes)} experiment note(s) ({copied_notes} HTML copied), "
+        f"{len(builders)} builder digest(s)."
+    )
 
 
 if __name__ == "__main__":
