@@ -12,7 +12,7 @@ A personal sandbox for exploring and reproducing inspiring frontier AI papers th
 
 | # | Experiment | Paper | Status | Key Takeaway |
 |---|---|---|---|---|
-| 01 | `experiments/01-memrsi-mini` | [MemRSI (arXiv:2611.36706)](https://arxiv.org/abs/2611.36706) | Planned | Recursive policy-harness evolution for agent memory |
+| 01 | `experiments/01-memrsi-mini` | [MemRSI (arXiv:2611.36706)](https://arxiv.org/abs/2611.36706) | Done (`mock` + live LLM + Top-2 verified) | With BM25 Top-2 retrieval, live LLM evolved `E0 11/20 (State=36, Hist=0) -> E1 15/20 -> E2 17/20 -> E3 20/20 (State=22, Hist=10)`, inventing UPDATE/History + self-contained State rules |
 | 02 | `experiments/02-basersi-toy` | [BaseRSI (arXiv:2611.24578)](https://arxiv.org/abs/2611.24578) | Planned | Training-free harness internalization into weights |
 
 ## Static Reader Site (Paper Lab + Follow Builders Archive)
