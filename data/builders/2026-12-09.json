@@ -1,0 +1,211 @@
+{
+  "date": "2026-12-09",
+  "title": {
+    "zh": "AI Builders 每日精选：2026-12-09",
+    "en": "AI Builders Digest — December 9, 2026"
+  },
+  "language": "bilingual",
+  "generated_at": "2026-12-09T06:36:02Z",
+  "tweets": [
+    {
+      "author": "Josh Woodward",
+      "role": {
+        "zh": "Google Labs、Gemini App 与 Google AI Studio 副总裁",
+        "en": "VP, Google Labs, Gemini App & Google AI Studio"
+      },
+      "summary": {
+        "zh": "介绍了 Nano Banana 3 与 Flow 的结合，称其为 Google 迄今面向创作者最强的图像模型，定位是「由做图的人打造的做图体验」。此次更新带来了呼声最高的透明背景支持、对象分割、字体颜色与样式控制、拖拽移动、标注即编辑以及更强的视觉理解能力。",
+        "en": "Introduced the pairing of Nano Banana 3 and Flow as Google's strongest image model yet for creatives, calling it \"an image experience made by people who make images.\" The release adds top-requested transparency support, object segmentation, font color and style control, drag-to-move editing, annotate-to-edit workflows, and stronger visual understanding."
+      },
+      "urls": [
+        "https://x.com/joshwoodward/status/2130413153288876277",
+        "https://x.com/joshwoodward/status/2130430619574542407"
+      ],
+      "tags": [
+        {
+          "zh": "图像生成",
+          "en": "Image Gen"
+        },
+        {
+          "zh": "产品发布",
+          "en": "Launch"
+        }
+      ]
+    },
+    {
+      "author": "Claude",
+      "role": {
+        "zh": "Anthropic AI 助手",
+        "en": "AI Assistant by Anthropic"
+      },
+      "summary": {
+        "zh": "宣布 QuickBooks 集成正式登陆全美所有 Claude 订阅方案。企业用户可以直接在 Claude 中配置 QuickBooks 账户、绑定银行与信用卡，并同步来自 Shopify、PayPal、Stripe 和 Square 的销售数据，由 Claude 自动完成交易分类、对账与账单管理，且所有改动在保存前都需人工审核确认。",
+        "en": "Launched QuickBooks in Claude across all Claude plans in the US. Businesses can set up a QuickBooks account, connect banks and cards, pull in sales from Shopify, PayPal, Stripe, and Square, and have Claude categorize transactions, reconcile accounts, and manage bills, with human review and approval required before changes are saved."
+      },
+      "urls": [
+        "https://x.com/claudeai/status/2130290328305565878",
+        "https://x.com/claudeai/status/2130290330486337765"
+      ],
+      "tags": [
+        {
+          "zh": "产品发布",
+          "en": "Launch"
+        },
+        {
+          "zh": "企业级 AI",
+          "en": "Enterprise AI"
+        }
+      ]
+    },
+    {
+      "author": "Nan Yu",
+      "role": {
+        "zh": "OpenAI Codex（前 Linear）",
+        "en": "Codex at OpenAI (prev. Linear)"
+      },
+      "summary": {
+        "zh": "提出了一个反直觉的产品判断：「agent 越聪明，软件本身就应该越傻瓜。」在他看来，老牌软件公司面临的最大考验，不是往上堆多少 AI 功能，而是有没有魄力砍掉那些老用户依然喜爱的历史功能。",
+        "en": "Offered a sharp contrarian product thesis: \"as agents get smarter, software should get dumber.\" In his view, the biggest test for incumbent software companies is whether they are willing to drop legacy features that existing users still love."
+      },
+      "urls": [
+        "https://x.com/thenanyu/status/2130479161462673828"
+      ],
+      "tags": [
+        {
+          "zh": "产品设计",
+          "en": "Product Design"
+        },
+        {
+          "zh": "Agent",
+          "en": "Agents"
+        }
+      ]
+    },
+    {
+      "author": "Garry Tan",
+      "role": {
+        "zh": "Y Combinator 总裁兼 CEO",
+        "en": "President & CEO, Y Combinator"
+      },
+      "summary": {
+        "zh": "分享了自己现在调教 agent 时最爱用的魔法指令「skillify」：只要希望 agent 把某件事做得更好，让它把经验写进 skill 文件，以后就会一直按这套方式执行；他直言上下文内学习（in-context learning）是普通 AI 用户最严重低估的能力，完全可以多用上千倍。在另一条帖子里，他还感叹如今的 agent swarm 已经非常擅长做硬件了。",
+        "en": "Shared his favorite magic word for working with agents: \"skillify.\" Whenever he wants an agent to handle a task better, telling it to store the improvement in its skill file makes it execute that way going forward, calling in-context learning the most underrated lever everyday AI users could use 1000x more. In a separate post, he also noted that agent swarms have become surprisingly good at building hardware."
+      },
+      "urls": [
+        "https://x.com/garrytan/status/2130360804856004849",
+        "https://x.com/garrytan/status/2130361115351928932"
+      ],
+      "tags": [
+        {
+          "zh": "Agent 工作流",
+          "en": "Agent Workflows"
+        },
+        {
+          "zh": "硬件",
+          "en": "Hardware"
+        }
+      ]
+    },
+    {
+      "author": "Peter Yang",
+      "role": {
+        "zh": "AI 教程与访谈创作者",
+        "en": "AI Tutorials & Interviews Creator"
+      },
+      "summary": {
+        "zh": "用两句话点出了 AI 落地带来的组织反转：AI 之前，团队的通病是会太多、文档太多、交付太慢；AI 之后，agent 和团队马不停蹄地持续发布，许多管理者反而彻底搞不清到底发出去些什么了。",
+        "en": "Summed up the organizational whiplash of AI adoption in two lines: before AI, teams suffered from too many meetings, too many docs, and not enough shipping; after AI, agents and teams ship nonstop while many leaders have no idea what is actually going out the door."
+      },
+      "urls": [
+        "https://x.com/petergyang/status/2130426069107019928"
+      ],
+      "tags": [
+        {
+          "zh": "组织效率",
+          "en": "Org Efficiency"
+        },
+        {
+          "zh": "Agent",
+          "en": "Agents"
+        }
+      ]
+    },
+    {
+      "author": "Amjad Masad",
+      "role": {
+        "zh": "Replit CEO",
+        "en": "Replit CEO"
+      },
+      "summary": {
+        "zh": "转发了一则颇具时代感的轶事：计算机大师 Donald Knuth 长期为自己著作中的每处勘误开出 2.56 美元的奖励支票，曾是无数计算机系学生梦寐以求的荣誉勋章。但从今年 5 月前后开始，原本寥寥无几的投稿骤然井喷，一封邮件动辄附上 17 处、91 处甚至 200 多处错误，逼得 Knuth 不得不暂停悬赏，好腾出精力做点新事情，而不只是应付过去写下的勘误。",
+        "en": "Shared a striking sign of the times involving Donald Knuth's legendary $2.56 error-bounty checks for mistakes in his computer science books, historically a rare badge of honor for CS students. Starting around May of this year, the usual trickle exploded into emails listing 17, 91, and then over 200 errors at once, forcing Knuth to suspend the bounty so he can work on anything other than errors in his own past."
+      },
+      "urls": [
+        "https://x.com/amasad/status/2130330124990222784"
+      ],
+      "tags": [
+        {
+          "zh": "AI 影响",
+          "en": "AI Impact"
+        },
+        {
+          "zh": "计算机科学",
+          "en": "CS History"
+        }
+      ]
+    },
+    {
+      "author": "Zara Zhang",
+      "role": {
+        "zh": "独立开发者与 Builder",
+        "en": "Builder"
+      },
+      "summary": {
+        "zh": "聚焦于非专业设计师摆脱「AI 廉价感（AI slop）」时的真实痛点：大家把大量视觉灵感零散地存在 Pinterest、X 书签、截图文件夹、手机相册和各种 Apple Notes 里，真要动手做东西时却既找不到、又匹配不上具体任务。她正在访谈重度 Pinterest 用户，探索如何跳出只会反复提示「别像 AI slop」的困境，并分享自己将 Pinterest 融入 AI 创作工作流的心得。",
+        "en": "Zeroed in on a relatable bottleneck for non-designers trying to move past \"AI slop\": people stash visual inspirations across Pinterest, X bookmarks, screenshot folders, camera rolls, and random Apple Notes, only to be unable to find or match them to the right task when creating with AI. She is talking with heavy Pinterest users who want to go beyond prompting \"make it not AI slop\" and sharing her own tips for pairing Pinterest with AI creation workflows."
+      },
+      "urls": [
+        "https://x.com/zarazhangrui/status/2130522797474779252",
+        "https://x.com/zarazhangrui/status/2130449822192992365",
+        "https://x.com/zarazhangrui/status/2130206147068223843"
+      ],
+      "tags": [
+        {
+          "zh": "AI 设计",
+          "en": "AI Design"
+        },
+        {
+          "zh": "创作工作流",
+          "en": "Creative Workflows"
+        }
+      ]
+    }
+  ],
+  "blogs": [],
+  "podcasts": [
+    {
+      "show": "Latent Space",
+      "title": {
+        "zh": "⚡️ Agentic 商业的真实进展：Apify CEO Jan Čurn",
+        "en": "⚡️ The State of Agentic Commerce — Jan Čurn, CEO of Apify"
+      },
+      "url": "https://www.youtube.com/watch?v=RgKcyG61-3Y",
+      "takeaway": {
+        "zh": "尽管让 agent 自主掏钱的支付协议目前几乎还没跑出什么交易量，但面向 agent 的工具市场本身已经是一门逼近 1 亿美元 ARR 的真生意。",
+        "en": "Agentic commerce is already a nearly $100M ARR reality for tool marketplaces, even though autonomous agent payment protocols barely move pennies today."
+      },
+      "paragraphs": {
+        "zh": [
+          "拥有十年历史的网页数据平台 Apify 联合创始人兼 CEO Jan Čurn，正在经营一门越来越像「工具版 OpenRouter」的生意：开发者只需一把 API key，就能调用由全球 5000 名社区开发者维护的约 10 万个工具（称为 actors），服务约 10 万名客户。Apify 目前的 ARR 已逼近 1 亿美元（当前约 8000 万美元，保持每年 3 倍增速），每月向创作者分成约 200 万美元，是去年的 4 倍，不少开发者甚至搭起了 AI 驱动的「软件工厂」，一天就能交付一个新工具。Čurn 给出的核心判断十分犀利：当 AI 把写代码的边际成本压向零，软件本身不再构成护城河，真正难以被模型凭空生成的壁垒，正转向专有数据集、分发渠道以及双边网络效应。",
+          "面对当下沸沸扬扬的 agent 钱包热潮，Čurn 泼了一盆冷静的冷水。目前 x402 支付协议的全球月交易额大约只有 150 万美元（几乎可以忽略不计），而 Stripe 与 Tempo 推出的开放协议 MPP 更只有约 1500 美元，完全处于原型阶段。现实中的主流用法其实非常朴素：人类绑好信用卡、订一个每月 20 美元的套餐，把 API key 填进 Claude、ChatGPT 或 Lovable 的 MCP 连接器里，从此再也不打开 Apify 的网页界面。即便如此，Apify 还是抢先与 Stripe 合作接入了 MPP，因为按事件与算力动态计费的系统后期改造极其痛苦。Čurn 对此深有体会：他当年亲手写下 Apify 的自研计费系统（至今仍会做噩梦），今年早些时候还撞上了一个「幸福的 bug」，日账单数突破 1000 份，直接撑爆了当年只预留了三位数的账单编号后缀。放眼未来，没有预算的自主性终究会撞墙：「如果我们想让 agent 完成耗时更长、更复杂的任务，迟早得给它们钱和一定的经济自主权。毕竟在这个世界上，不花钱能办成的事也就那么多。」",
+          "那么，真正引爆 agentic 支付的扳机是什么？很可能只是 Claude 或 ChatGPT 里的一个原生勾选框，让用户顺手给单次对话批一笔 5 美元的预算。与此同时，Čurn 将安全列为当下 AI 工程最严峻的现实挑战。在 Apify 自身刚遭遇安全事件（同期还有波及 Notion 的 Fireworks 事件）的背景下，他坦率警告，廉价的自动化渗透手段和层出不穷的漏洞，已经让传统防线即便拿到 SOC 2 认证、做过渗透测试也防不胜防：「现实情况是，我认为现在的系统总体上已经不可能被完全防住了。」只要几百名员工中有一台电脑失守，攻击者就能顺藤摸瓜触及内网系统，整个行业别无选择，只能从底层重新思考计算架构的安全范式。"
+        ],
+        "en": [
+          "Jan Čurn, co-founder and CEO of the 10-year-old web-data platform Apify, runs what is increasingly looking like the \"OpenRouter for tools\": a single API key unlocking roughly 100,000 community-built tools (\"actors\") maintained by 5,000 developers for 100,000 customers. Apify is closing in on $100M ARR (currently around $80M, growing 3x year-over-year) and pays creators about $2 million a month, four times last year's pace. Some creators now operate AI-powered \"software factories\" that ship a new tool in a single day. Čurn's strategic insight is stark: as AI drives the cost of writing code toward zero, software itself stops being a moat; durable advantage shifts to datasets, distribution, and two-sided network effects that no model can simply generate.",
+          "Against the hype around agent wallets, Čurn offers a blunt reality check. Global monthly volume on the x402 payment protocol sits at roughly $1.5 million (\"nothing\"), while Stripe and Tempo's open protocol MPP is at about $1,500 (\"basically nonexistent\"). Today's actual workflow is mundane: humans put a credit card on a $20/month plan, paste an API key once into an MCP connector for Claude, ChatGPT, or Lovable, and never visit Apify's UI again. Even so, Apify partnered early with Stripe on MPP because variable, open-ended compute billing is painful to retrofit later. Čurn knows firsthand: he personally wrote Apify's custom billing system years ago (it still gives him nightmares), and earlier this year they hit a \"nice bug\" when daily invoices topped 1,000 and overflowed a three-digit invoice ID suffix. Longer term, autonomy hits a wall without budgets: \"If we want agents to complete ever longer jobs and more complicated ones, at some point we'll have to give them money and some economic autonomy. I mean, there is only so many things in this world you can do without money.\"",
+          "The unlock for real agentic spending will likely be dead simple: a native checkbox inside Claude or ChatGPT letting users cap an agent at $5 per conversation. Meanwhile, Čurn flags security as the defining engineering crisis of AI right now. Speaking candidly after an ongoing security incident at Apify (alongside a separate breach affecting Notion via Fireworks), he warns that cheap penetration and daily vulnerabilities have broken conventional defenses even for SOC 2-certified, pen-tested platforms: \"The reality is I just believe systems in general are impossible to protect now.\" When one compromised employee laptop out of hundreds opens internal attack surfaces, the industry has to rethink the computing stack from the ground up."
+        ]
+      }
+    }
+  ]
+}
