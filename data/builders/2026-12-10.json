@@ -1,0 +1,311 @@
+{
+  "date": "2026-12-10",
+  "title": {
+    "zh": "AI Builders 每日精选：2026-12-10",
+    "en": "AI Builders Digest — December 10, 2026"
+  },
+  "language": "bilingual",
+  "generated_at": "2026-12-11T06:35:26Z",
+  "tweets": [
+    {
+      "author": "Guillermo Rauch",
+      "role": {
+        "zh": "Vercel CEO",
+        "en": "Vercel CEO"
+      },
+      "summary": {
+        "zh": "分享了 Vercel 团队使用 Harbor Framework（terminal-bench 背后的评测框架）构建的一套高难度内部 Next.js 评测集，题目全部源自 Vercel 代码库里真实引发线上缺陷的隐蔽边界问题。实测数据印证了体感：Fable 是目前综合智力最强的模型，而 Neon 则是当下性价比最高、实战最有效的模型。他直言模型距离终点还有很长的路，工程师的核心工作已经从「DX 工程（开发者体验工程）」转向了「Eval 工程（评测工程）」，并在另一条帖子里感叹未来回头看 AI 之前的软件开发，一定会惊讶「当年我们居然全靠手写完成了这么多东西」。",
+        "en": "Revealed that Vercel built a much harder set of internal stealth Next.js evals using Harbor Framework (the engine behind terminal-bench), grounded in the toughest subtle edge cases that caused real product defects in Vercel codebases. The benchmarks confirm the vibes: Fable leads on raw intelligence, while Neon delivers the best price-performance and overall effectiveness today. He argues models still have a long way to go and that the team's job has shifted from \"DX engineering\" to \"eval engineering,\" noting separately that we will look back on pre-AI software engineering amazed we built all of it by hand."
+      },
+      "urls": [
+        "https://x.com/rauchg/status/2131082259918938388",
+        "https://x.com/rauchg/status/2131026567585521758"
+      ],
+      "tags": [
+        {
+          "zh": "评测工程",
+          "en": "Eval Engineering"
+        },
+        {
+          "zh": "前沿模型",
+          "en": "Frontier Models"
+        }
+      ]
+    },
+    {
+      "author": "Aaron Levie",
+      "role": {
+        "zh": "Box CEO",
+        "en": "Box CEO"
+      },
+      "summary": {
+        "zh": "指出 AI 演进速度之快已经让企业几乎跟不上节奏：几乎每周都会冒出新的 harness 最佳实践、新模型、新能力类别、新安全范式或全新的 agent 编排方式，有的建立在旧思路之上，有的则直接掀翻旧体系。正因如此，在前沿 AI 与企业真实业务之间架桥存在巨大的套利空间，他梳理出四个高机会方向：企业内部推动转型的 AI/FDE 岗位、帮企业落地最佳实践的部署服务公司、交付端到端方案而非水平积木的应用层 AI 公司，以及直接交付最终结果的 agent-native 服务机构。",
+        "en": "Laid out why the sheer velocity of AI progress creates massive arbitrage in bridging frontier capabilities with real enterprise work: nearly every week brings a new harness best practice, model, capability class, security paradigm, or agent orchestration pattern that either builds on or obliterates prior systems. Because every enterprise struggles to evolve both its tech stack and processes fast enough, he highlights four major opportunity buckets: internal AI and FDE transformation roles, deployment companies bringing best practices into enterprises, applied AI companies delivering end-to-end solutions over horizontal building blocks, and agent-native services firms delivering complete outcomes."
+      },
+      "urls": [
+        "https://x.com/levie/status/2130921538115469704"
+      ],
+      "tags": [
+        {
+          "zh": "企业级 AI",
+          "en": "Enterprise AI"
+        },
+        {
+          "zh": "行业格局",
+          "en": "Market Dynamics"
+        }
+      ]
+    },
+    {
+      "author": "Claude",
+      "role": {
+        "zh": "Anthropic AI 助手",
+        "en": "AI Assistant by Anthropic"
+      },
+      "summary": {
+        "zh": "详细介绍了独立协调应用 Claude Duet 的最新进展：在处理邮件、日历和文档类工作前，它的打断确认频率降低了约三分之一，用户也可以一次性授权它免确认执行特定步骤，而支付和删除等高风险操作仍需人工审批。用户可以直接在 Claude Duet 中发起项目或 Claude Code 会话，并精细控制其读取和操作权限。目前 Claude Duet 已登陆 iOS、Android、Mac 和网页端，企业版可通过销售申请内测，接下来将扩展至欧洲经济区、英国和瑞士。",
+        "en": "Detailed updates to Claude Duet, its standalone app for coordinating work across Claude, which now asks for confirmation roughly a third less often before starting email, calendar, and document tasks. Users can pre-approve specific steps once while keeping mandatory approval for higher-risk actions like payments and deletions, and can launch Projects or Claude Code sessions directly from Duet with scoped permissions. Claude Duet is available across iOS, Android, Mac, and web, with Enterprise private beta via sales and expansion to the EEA, UK, and Switzerland coming next."
+      },
+      "urls": [
+        "https://x.com/claudeai/status/2131090975585914994",
+        "https://x.com/claudeai/status/2131090978971033981",
+        "https://x.com/claudeai/status/2131090980371575010"
+      ],
+      "tags": [
+        {
+          "zh": "产品发布",
+          "en": "Launch"
+        },
+        {
+          "zh": "Agent 工作流",
+          "en": "Agent Workflows"
+        }
+      ]
+    },
+    {
+      "author": "Boris Cherny",
+      "role": {
+        "zh": "Anthropic Claude 团队",
+        "en": "Claude at Anthropic"
+      },
+      "summary": {
+        "zh": "分享了自己用 Claude Duet 的日常开发工作流：散步时口头和 Duet 过一遍待办清单，等走回家时 Claude 要么已经提好可运行的 PR，要么代码已经直接合入就绪；在同一个对话线程里还能启动 Project、发起 Claude Code 会话，或查看本机正在跑的任务。他表示 Duet 今日正式走出 research preview 并向更多地区开放，在支持地区的 Pro、Max、Ultra 和 Team 方案均已取消候补名单。",
+        "en": "Shared his hands-free workflow with Claude Duet: he talks through his to-do list on walks, and by the time he gets back Claude either has a working PR ready or the code already landed, all while letting him start Projects or monitor local Claude Code sessions from the same thread. He announced that Duet is out of research preview and expanding broadly today with no waitlist across Pro, Max, Ultra, and Team plans where available."
+      },
+      "urls": [
+        "https://x.com/bcherny/status/2131105499487887415"
+      ],
+      "tags": [
+        {
+          "zh": "产品发布",
+          "en": "Launch"
+        },
+        {
+          "zh": "编程 Agent",
+          "en": "Coding Agents"
+        }
+      ]
+    },
+    {
+      "author": "Josh Woodward",
+      "role": {
+        "zh": "Google、Google Labs、Gemini App 与 Google AI Studio 副总裁",
+        "en": "VP, Google, Google Labs, Gemini App & Google AI Studio"
+      },
+      "summary": {
+        "zh": "宣布智能眼镜今天正式开售：机身仅重 41 克，单次充电最长续航 9 小时，支持 70 多种语言的实时翻译，并配备了物理关闭开关。他还称赞其音频表现非常出色，非常适合出门通话和听音乐。",
+        "en": "Announced that the new smart glasses are available starting today, highlighting a 41g weight, up to 9 hours of battery life per charge, live translation across 70+ languages, and a physical off switch. He also praised the audio quality for calls on the go and listening to music."
+      },
+      "urls": [
+        "https://x.com/joshwoodward/status/2131074439009947711",
+        "https://x.com/joshwoodward/status/2131063669878616302"
+      ],
+      "tags": [
+        {
+          "zh": "AI 硬件",
+          "en": "AI Hardware"
+        },
+        {
+          "zh": "产品发布",
+          "en": "Launch"
+        }
+      ]
+    },
+    {
+      "author": "Amjad Masad",
+      "role": {
+        "zh": "Replit CEO",
+        "en": "Replit CEO"
+      },
+      "summary": {
+        "zh": "鲜明表态「用公开数据训练出来的 AI 就应该成为公共品」：回顾 Replit 在 2022 至 2023 年首批训练代码模型时，他认为基于开源数据训练的模型理应开源；至少预训练基座模型应该公开，而企业可以把基于私有数据和私有环境后训练的模型留作私有。为抗议对开放权重的限制，他还效仿上世纪 90 年代抗议政府加密管制的 RSA T 恤，把从 Hugging Face 下载的完整语言模型权重印到了 T 恤上，并配文「COME AND TRACE IT」。",
+        "en": "Argued forcefully that AI trained on public data should be a public good, recalling that when Replit trained early coding models in 2022-2023 it felt ethically obvious that models trained on open-source code should be open-source. He contends pretrained base models should at minimum be public while companies keep post-trained models built on private data and environments proprietary, and in protest of restrictions printed the full weights of a Hugging Face language model onto a T-shirt inspired by the 1990s RSA encryption protest shirts with the caption \"COME AND TRACE IT.\""
+      },
+      "urls": [
+        "https://x.com/amasad/status/2131273343470915880",
+        "https://x.com/amasad/status/2131109776130252818"
+      ],
+      "tags": [
+        {
+          "zh": "开源模型",
+          "en": "Open Weights"
+        },
+        {
+          "zh": "AI 政策",
+          "en": "AI Policy"
+        }
+      ]
+    },
+    {
+      "author": "Nan Yu",
+      "role": {
+        "zh": "OpenAI Codex（前 Linear）",
+        "en": "Codex at OpenAI (prev. Linear)"
+      },
+      "summary": {
+        "zh": "回应了社区关于 Codex 应用变得过于复杂的反馈，表示设计团队刚刚完成了一轮大幅度精简。他称 Codex 的整体体验已经顺手了不少，团队后续还会继续拉高产品质量与易用性门槛。",
+        "en": "Responded to user feedback that the Codex app had grown overly complex, noting the design team just shipped a major round of simplification. He says Codex is already feeling much nicer to use and the team will keep pushing the quality and usability bar higher."
+      },
+      "urls": [
+        "https://x.com/thenanyu/status/2131080812401737931"
+      ],
+      "tags": [
+        {
+          "zh": "产品设计",
+          "en": "Product Design"
+        },
+        {
+          "zh": "编程 Agent",
+          "en": "Coding Agents"
+        }
+      ]
+    },
+    {
+      "author": "Peter Yang",
+      "role": {
+        "zh": "AI 教程与访谈创作者",
+        "en": "AI Tutorials & Interviews Creator"
+      },
+      "summary": {
+        "zh": "猛批 LinkedIn 已经被 AI 垃圾内容（AI slop）彻底淹没，警告如果平台不尽快控制这种泛滥趋势，社交媒体恐怕会走向消亡，至少在 X 上他还能靠 Grok bot 自动屏蔽垃圾回复。此外，他透露前一晚与 Antigravity 团队的 kevinhou22 共进晚餐并吐槽了缺失功能，对方暗示团队正在打磨的 harness 升级幅度堪比从 Gemini 3.5 到 Neon 的跨越；他还提到自己平时几乎全靠 agent 读邮件，但 rsg 推出的新邮箱应用设计极佳，甚至让他重新想打开收件箱。",
+        "en": "Blasted LinkedIn for drowning in AI slop and warned that social media faces a real existential threat unless platforms rein it in, noting that at least on X he can run a Grok bot to block slop replies. He also teased after dinner with kevinhou22 from the Antigravity team that they are working on a harness upgrade comparable to the jump from Gemini 3.5 to Neon, and remarked that although he mostly reads email through agents now, rsg's thoughtfully designed new iOS/Android email app might actually draw him back into his inbox."
+      },
+      "urls": [
+        "https://x.com/petergyang/status/2131199082932977989",
+        "https://x.com/petergyang/status/2131183066236465495",
+        "https://x.com/petergyang/status/2131165678736740736"
+      ],
+      "tags": [
+        {
+          "zh": "Agent Harness",
+          "en": "Agent Harness"
+        },
+        {
+          "zh": "行业观察",
+          "en": "Industry Watch"
+        }
+      ]
+    },
+    {
+      "author": "Madhu Guru",
+      "role": {
+        "zh": "Meta AI 高级总监（前 Google）",
+        "en": "Sr Director, AI at Meta (prev. Google)"
+      },
+      "summary": {
+        "zh": "辛辣调侃了 AI 圈在 X 上的「装懂式跟风（larping）」文化：模型智力正在指数级增长，过去一年大家已经假装自己研究了一辈子 Navier-Stokes 方程、黎曼猜想和 P = BQP，并一本正经地争论什么才是「真正的数学」。他打趣提醒，接下来生物、医学和材料科学很快也会迎来突破，大家得提前练好跨学科泛化能力，好在几个小时内对这些领域迅速形成强烈观点。",
+        "en": "Poked sharp fun at X's AI \"larping\" culture as model intelligence scales exponentially, joking that everyone spent the past year pretending to have lifelong opinions on Navier-Stokes, the Riemann hypothesis, and P = BQP. With breakthroughs in biology, medicine, and materials science coming next, he quipped that the community's larping will need to generalize across domains so people can form strong takes within hours."
+      },
+      "urls": [
+        "https://x.com/realmadhuguru/status/2131193127457403283"
+      ],
+      "tags": [
+        {
+          "zh": "AI 科学",
+          "en": "AI for Science"
+        },
+        {
+          "zh": "行业文化",
+          "en": "Culture"
+        }
+      ]
+    },
+    {
+      "author": "Matt Turck",
+      "role": {
+        "zh": "FirstMark Capital 投资人、MAD Podcast 主持人",
+        "en": "VC at FirstMark Capital & MAD Podcast Host"
+      },
+      "summary": {
+        "zh": "一句话勾勒了当下数据基础设施的混战格局：Datadog 在 ClickHouse 的地盘上造数据库，ClickHouse 反攻 Datadog 的地盘，所有人都和 Databricks 重叠，Databricks 又与 Snowflake 和 ClickHouse 交错，而 Microsoft 既和所有人竞争又和所有人合作。同时，他发布了与 Factory CEO matanSF 的长访谈要点，核心观点是「所有软件都将需要持续重写」，并探讨了 AI 对加密的冲击、代码评审瓶颈、长程运行数周的 agent 如何对抗 context rot、模型无关的 harness 为何表现更优，以及 Factory 部分模块已有 70% 代码由 AI 编写。",
+        "en": "Distilled the chaotic overlap in modern data infrastructure in one line: Datadog built a database on ClickHouse's turf, ClickHouse pushed into Datadog's turf, everyone overlaps with Databricks (which overlaps with Snowflake and ClickHouse), and Microsoft competes and partners with all of them. He also shared highlights from his MAD Podcast conversation with Factory CEO matanSF on why \"every piece of software will need to be continuously rewritten,\" covering AI versus encryption, the code review bottleneck, beating context rot in weeks-long agents, why model-agnostic harnesses outperform, giving agents a full computer over MCP tools alone, and 70% AI-written code in parts of Factory."
+      },
+      "urls": [
+        "https://x.com/mattturck/status/2131170165882773775",
+        "https://x.com/mattturck/status/2131126601186189373"
+      ],
+      "tags": [
+        {
+          "zh": "数据基础设施",
+          "en": "Data Infra"
+        },
+        {
+          "zh": "软件工厂",
+          "en": "Software Factories"
+        }
+      ]
+    },
+    {
+      "author": "Garry Tan",
+      "role": {
+        "zh": "Y Combinator 总裁兼 CEO",
+        "en": "President & CEO, Y Combinator"
+      },
+      "summary": {
+        "zh": "发出了两条简短但立场鲜明的观点：一是呼吁「保持开放权重模型的合法性」（Keep open weight models legal）；二是强调端到端语音交互（speech-to-speech）对于多模态模型真正投入实际工作具有重大意义。",
+        "en": "Weighed in with two concise takes: advocating to \"keep open weight models legal,\" and calling speech-to-speech a major unlock for multimodal models doing real work."
+      },
+      "urls": [
+        "https://x.com/garrytan/status/2131265227027312837",
+        "https://x.com/garrytan/status/2131100120309694571"
+      ],
+      "tags": [
+        {
+          "zh": "开源模型",
+          "en": "Open Weights"
+        },
+        {
+          "zh": "多模态",
+          "en": "Multimodal"
+        }
+      ]
+    }
+  ],
+  "blogs": [],
+  "podcasts": [
+    {
+      "show": "Latent Space",
+      "title": {
+        "zh": "走进 Lovable：如何打造估值 130 亿美元的 Vibe Coding 机器（Latent Space × Syntax.fm 联合特辑）",
+        "en": "Inside Lovable: Engineering the $13B Vibe Coding Machine — A Latent Space × Syntax.fm Special"
+      },
+      "url": "https://www.youtube.com/watch?v=BSh9_j5MtOA",
+      "takeaway": {
+        "zh": "靠「自然语言写软件」撑起 130 亿美元估值和 6 亿美元年化收入的 Lovable，最反直觉的工程经验恰恰是克制：为今天的模型而非半年后的模型造产品、主动「去脚手架化（de-harnessing）」，并把真正的竞争前沿推向代码之外的商业基础设施。",
+        "en": "Lovable scaled to a $13 billion valuation and $600 million in annualized revenue by resisting over-engineering: building strictly for today's models, stripping back brittle model-specific harnesses, and pushing past code generation into full business infrastructure."
+      },
+      "paragraphs": {
+        "zh": [
+          "总部位于瑞典斯德哥尔摩的 Lovable 脱胎于早期开源项目 GPT Engineer，其联合创始人兼 CTO Fabian Hedin 起步时的愿景是做出「最后一款软件」：用一个工具按需生成用户所需的一切应用。如今 Lovable 用户已创建超过 7000 万个项目，月访问量突破 10 亿次。但 Hedin 最尖锐的一条工程忠告却直接反驳了当下最流行的创业鸡汤，那就是别总想着为半年后的模型写系统。Lovable 早期曾为押注下一代模型过度投入，结果走了不少弯路，如今他的核心信条是「为当下能跑通的能力做产品」（build for what works today），并主动做「去脚手架化（de-harnessing）」，避免为了某一代模型过度调优，等新模型家族一发布，之前的适配工作全都白费。",
+          "在面向非技术用户的亲和外表之下，Lovable 的底层其实是硬核的系统工程。当新模型变得更啰嗦、按条扣 1 credit 的定价一度打穿毛利后，团队改用按实际输出 token 计费，并自研了路由模型：改按钮颜色这类简单请求交给微调后的开源小模型，更快也更省钱，复杂任务再路由给前沿模型。他们还能同时 fork agent 和云端沙盒电脑，并行放出上百个 agent 探索不同方案，但 Hedin 指出，并行扩展的前提是有清晰的验证信号（编译和类型错误容易验证，而判断产品是否真正赚钱则必须依赖真实业务指标）。正是对可验证性能瓶颈的极致追求，让团队里一名工程师仅用大约一周就用 Rust 重写了前端构建工具 Vite（命名为 Orange Juice）：「在本地开发环境里，你可能根本不在乎多占几百兆内存；但一旦把这件事乘以每天一百万次，我们就不得不在乎了。」",
+          "至于 Lovable 的下一个战场，已经几乎不再是写代码本身。因为 80% 的用户都是来做一门能变现的生意，如今真正的阻力不再是写代码，而是注册二三十个 SaaS 服务、到处复制 API key。Hedin 两年前就写过一份题为「Kill CMS」的内部备忘录，认为自然语言加实时预览天然优于传统内容管理系统，如今他更直言软件层面基本已经「解决」。接下来的前沿阵地是贴近现实世界的商业基础设施，从内置 Postgres、支付和自动 A/B 测试，一路延伸到帮创业者注册公司、开立银行账户，甚至同时给创始人和他们的 agent 各配一张信用卡，正如他所说：「我们不能光靠写代码了，我们得去跟真实世界里的人打交道。」"
+        ],
+        "en": [
+          "Fabian Hedin, CTO and co-founder of Stockholm-based Lovable (born out of the early open-source GPT Engineer project), started with the thesis of building \"the last piece of software\": one tool that generates every app users need on demand. Today Lovable users have created over 70 million projects drawing more than a billion monthly visits. Hedin's sharpest engineering warning runs directly against popular AI startup advice: stop building for the model six months from now. Lovable burned time early on over-investing in speculative scaffolding for future models, and his core mantra now is \"build for what works today,\" paired with deliberate \"de-harnessing\" so heavy tuning for one model family is not thrown out every time a stronger generation arrives.",
+          "Beneath its approachable non-technical surface, Lovable operates like an aggressive systems-engineering shop. When verbose new models wrecked gross margins under a flat one-credit-per-message scheme, the team moved to output-token pricing and built a routing model that sends trivial edits (like recoloring a button) to fine-tuned open-source models while reserving frontier models for harder work. They also fork both agents and cloud sandboxes to fan out up to 100 agents exploring solutions in parallel, though Hedin notes scaling only works where verification signals are clean. That same focus on verifiable, high-leverage bottlenecks drove one engineer to rewrite Vite in Rust (\"Orange Juice\") in about a week: \"if you run this on your local development environment, you don't really care about like a few hundred megabytes of RAM probably. But if you do that and you multiply it by a million per day, we start caring.\"",
+          "Where Lovable is heading next has very little to do with writing code. Because 80% of users arrive to build a monetizable business, stitching together 20 SaaS tools and copying API keys has replaced coding as the real friction. Hedin already wrote an internal memo titled \"Kill CMS\" arguing natural language plus a live preview beats traditional editors, and now treats software itself as largely solved. The next frontier is real-world business plumbing, from Postgres, payments, and automated A/B testing to company incorporation, bank accounts, and credit cards for both founders and their agents, where \"we can't just write code. We need to talk with people.\""
+        ]
+      }
+    }
+  ]
+}
